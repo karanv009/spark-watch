@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scroll Animation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background: #000;
+    }
+
+    /* Total scroll height: 847 frames × 12px per frame = ~10164px */
+    body {
+      height: 10164px;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* Preload progress indicator */
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 10;
+      transition: opacity 0.5s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #progress-bar-container {
+      width: 300px;
+      height: 4px;
+      background: #222;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #fff;
+      border-radius: 2px;
+      transition: width 0.1s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div id="progress-bar-container">
+      <div id="progress-bar"></div>
+    </div>
+  </div>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const loader = document.getElementById('loader');
+    const progressBar = document.getElementById('progress-bar');
+
+    // Build frame list: phase1 (001-300), phase2 (001-270), phase3 (001-277)
+    const frames = [];
+
+    for (let i = 1; i <= 300; i++) {
+      frames.push(`phase1frame/ezgif-frame-${String(i).padStart(3, '0')}.jpg`);
+    }
+    for (let i = 1; i <= 270; i++) {
+      frames.push(`phase2frame/ezgif-frame-${String(i).padStart(3, '0')}.jpg`);
+    }
+    for (let i = 1; i <= 277; i++) {
+      frames.push(`phase3frame/ezgif-frame-${String(i).padStart(3, '0')}.jpg`);
+    }
+
+    const totalFrames = frames.length; // 847
+    const images = new Array(totalFrames);
+    let loadedCount = 0;
+    let currentFrame = 0;
+    let targetFrame = 0;
+    let animationId = null;
+    let allLoaded = false;
+
+    // Resize canvas to match window
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drawFrame(currentFrame);
+    }
+
+    // Draw a frame on the canvas (cover-fit)
+    function drawFrame(index) {
+      const img = images[index];
+      if (!img) return;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+
+      // Cover fit: scale image to cover entire canvas
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) / 2;
+      const dy = (ch - dh) / 2;
+
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    }
+
+    // Smooth interpolation loop
+    function animate() {
+      if (Math.abs(currentFrame - targetFrame) > 0.5) {
+        currentFrame += (targetFrame - currentFrame) * 0.15;
+        drawFrame(Math.round(currentFrame));
+      } else {
+        currentFrame = targetFrame;
+        drawFrame(currentFrame);
+      }
+      animationId = requestAnimationFrame(animate);
+    }
+
+    // Handle scroll
+    function onScroll() {
+      const scrollTop = window.scrollY;
+      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScroll));
+      targetFrame = Math.min(totalFrames - 1, Math.floor(scrollFraction * totalFrames));
+    }
+
+    // Load images in batches for performance
+    function loadImages() {
+      const BATCH_SIZE = 20;
+      let currentBatch = 0;
+
+      function loadBatch() {
+        const start = currentBatch * BATCH_SIZE;
+        const end = Math.min(start + BATCH_SIZE, totalFrames);
+        const promises = [];
+
+        for (let i = start; i < end; i++) {
+          promises.push(new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              images[i] = img;
+              loadedCount++;
+              progressBar.style.width = `${(loadedCount / totalFrames) * 100}%`;
+              resolve();
+            };
+            img.onerror = () => {
+              loadedCount++;
+              progressBar.style.width = `${(loadedCount / totalFrames) * 100}%`;
+              resolve();
+            };
+            img.src = frames[i];
+          }));
+        }
+
+        Promise.all(promises).then(() => {
+          currentBatch++;
+          if (currentBatch * BATCH_SIZE < totalFrames) {
+            // Use requestIdleCallback or setTimeout to avoid blocking
+            setTimeout(loadBatch, 0);
+          } else {
+            // All loaded
+            allLoaded = true;
+            loader.classList.add('hidden');
+            setTimeout(() => { loader.style.display = 'none'; }, 500);
+          }
+        });
+      }
+
+      loadBatch();
+    }
+
+    // Initialize
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    resizeCanvas();
+    loadImages();
+
+    // Draw first frame once it loads, start animation loop
+    const firstCheck = setInterval(() => {
+      if (images[0]) {
+        drawFrame(0);
+        clearInterval(firstCheck);
+        animate();
+      }
+    }, 50);
+  </script>
+</body>
+</html>

@@ -1,12 +1,13 @@
 'use client';
 
 import { Activity, Leaf } from 'lucide-react';
+import GradientBlobCard from '@/components/GradientBlobCard';
 
 export default function SmartMonitoringCard() {
   return (
     <div className="fixed bottom-28 sm:bottom-32 right-6 sm:right-8 z-20 pointer-events-none hero-fade hidden md:block">
-      <div
-        className="bg-white/[0.04] backdrop-blur-xl rounded-2xl border border-white/[0.08] p-5 sm:p-6 max-w-[280px] shadow-2xl shadow-black/30 anim-slide-in-right"
+      <GradientBlobCard
+        className="p-5 sm:p-6 max-w-[280px] anim-slide-in-right"
         style={{ animationDelay: '1.6s', pointerEvents: 'auto' }}
       >
         <div className="flex items-start gap-4">
@@ -33,7 +34,7 @@ export default function SmartMonitoringCard() {
             </div>
           </div>
         </div>
-      </div>
+      </GradientBlobCard>
     </div>
   );
 }

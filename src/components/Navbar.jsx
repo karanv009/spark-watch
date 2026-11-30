@@ -48,12 +48,22 @@ export default function Navbar() {
         </div>
 
         {/* ── Center: Navigation pill (desktop) ── */}
-        <div className="hidden md:flex items-center bg-white/[0.04] backdrop-blur-sm rounded-full px-1.5 py-1 border border-white/[0.08]">
+        <div className="relative overflow-hidden isolate hidden md:flex items-center bg-white/[0.04] backdrop-blur-sm rounded-full px-1.5 py-1 border border-white/[0.08]">
+          {/* Gradient blob layer */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 z-0 w-24 h-24 lg:w-32 lg:h-32 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-green-300 opacity-35 blur-[22px] anim-navbar-blob"
+          />
+          {/* Glass layer */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] rounded-full bg-spark-forest/25 backdrop-blur-sm"
+          />
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
+              className={`relative z-10 px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${
                 link.active
                   ? 'bg-spark-dark text-white shadow-lg shadow-spark-dark/40'
                   : 'text-white/60 hover:text-white hover:bg-white/[0.08]'
@@ -94,12 +104,22 @@ export default function Navbar() {
 
       {/* ── Mobile nav dropdown ── */}
       {mobileOpen && (
-        <div className="md:hidden bg-spark-forest/90 backdrop-blur-xl border-t border-white/10 px-4 py-4 space-y-1">
+        <div className="relative overflow-hidden isolate md:hidden bg-spark-forest/90 backdrop-blur-xl border-t border-white/10 px-4 py-4 space-y-1">
+          {/* Gradient blob layer */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 z-0 w-36 h-36 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-green-300 opacity-30 blur-[26px] anim-navbar-blob"
+          />
+          {/* Glass layer */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-spark-forest/35 backdrop-blur-xl"
+          />
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+              className={`relative z-10 block px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
                 link.active
                   ? 'bg-spark-dark text-white'
                   : 'text-white/60 hover:text-white hover:bg-white/[0.08]'
@@ -109,7 +129,7 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <div className="pt-2 border-t border-white/10">
+          <div className="relative z-10 pt-2 border-t border-white/10">
             <a
               href="#explore"
               className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-spark-mint"

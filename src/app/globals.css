@@ -110,6 +110,21 @@ body {
   to   { transform: rotate(360deg); }
 }
 
+@keyframes spark-blob {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate(-45%, -35%);
+  }
+  25% {
+    transform: translate(-50%, -50%) translate(45%, -35%);
+  }
+  50% {
+    transform: translate(-50%, -50%) translate(45%, 35%);
+  }
+  75% {
+    transform: translate(-50%, -50%) translate(-45%, 35%);
+  }
+}
+
 /* ───────────────────────────────────────────────
    Animation utility classes
    ─────────────────────────────────────────────── */
@@ -143,6 +158,31 @@ body {
 
 .anim-spin-slow {
   animation: spinSlow 20s linear infinite;
+}
+
+.anim-spark-blob {
+  animation: spark-blob 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes navbar-blob {
+  0%, 100% {
+    transform: translate(-50%, -50%) translate(-115%, -25%);
+  }
+  25% {
+    transform: translate(-50%, -50%) translate(115%, -25%);
+  }
+  50% {
+    transform: translate(-50%, -50%) translate(115%, 25%);
+  }
+  75% {
+    transform: translate(-50%, -50%) translate(-115%, 25%);
+  }
+}
+
+.anim-navbar-blob {
+  animation: navbar-blob 5s ease-in-out infinite;
+  will-change: transform;
 }
 
 /* ───────────────────────────────────────────────

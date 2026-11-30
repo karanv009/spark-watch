@@ -1,6 +1,6 @@
 import ScrollAnimation from '@/components/ScrollAnimation';
 import Navbar from '@/components/Navbar';
-import SideNavigation from '@/components/SideNavigation';
+import CampusDock from '@/components/CampusDock';
 import HeroContent from '@/components/HeroContent';
 import CampusStatistics from '@/components/CampusStatistics';
 import SmartMonitoringCard from '@/components/SmartMonitoringCard';
@@ -9,9 +9,29 @@ import ScrollIndicator from '@/components/ScrollIndicator';
 
 const TOTAL_SCROLL_HEIGHT = 10164;
 
+const SECTION_ANCHORS = [
+  { id: 'home', top: 0 },
+  { id: 'overview', top: 1200 },
+  { id: 'live-monitoring', top: 3200 },
+  { id: 'alerts', top: 5400 },
+  { id: 'facilities', top: 7600 },
+  { id: 'about', top: 9200 },
+];
+
 export default function Home() {
   return (
-    <main style={{ height: `${TOTAL_SCROLL_HEIGHT}px` }}>
+    <main className="relative" style={{ height: `${TOTAL_SCROLL_HEIGHT}px` }}>
+      {/* Scroll-target section anchors aligned with animation phases */}
+      {SECTION_ANCHORS.map((section) => (
+        <div
+          key={section.id}
+          id={section.id}
+          aria-hidden="true"
+          className="absolute left-0 w-px h-px pointer-events-none"
+          style={{ top: `${section.top}px` }}
+        />
+      ))}
+
       {/* Background scroll animation (canvas) */}
       <ScrollAnimation />
 
@@ -23,7 +43,7 @@ export default function Home() {
 
       {/* UI Overlay Components */}
       <Navbar />
-      <SideNavigation />
+      <CampusDock />
       <HeroContent />
       <CampusStatistics />
       <SmartMonitoringCard />

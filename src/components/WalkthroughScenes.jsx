@@ -126,7 +126,7 @@ function SavingsReport() {
 
 const SCENE_CONTENT = {
   facilities: {
-    tint: { top: '38 38 24', base: '16 22 19', accent: '246 220 154', opacity: 0.86 }, heading: 'font-serif font-medium',
+    tint: { top: '38 38 24', base: '16 22 19', accent: '246 220 154', opacity: 0.6 }, heading: 'font-serif font-medium',
     location: 'Hostel B lobby', title: 'From building to meter', icon: Building2,
     description: 'Organise electricity and water meters by building, floor and unit so each reading has a location.',
     side: 'left', introX: -40, introY: 10, outroX: 0, outroY: -24,
@@ -137,35 +137,35 @@ const SCENE_CONTENT = {
     ),
   },
   roles: {
-    tint: { top: '41 29 49', base: '18 22 35', accent: '224 198 255', opacity: 0.9 }, heading: 'font-semibold',
+    tint: { top: '41 29 49', base: '18 22 35', accent: '224 198 255', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Reception desk', title: 'Preview your role', icon: ShieldCheck,
     description: 'Select a role to see what it can do in the monitoring platform.',
     side: 'right', introX: 32, introY: 0, outroX: 24, outroY: -10, demo: true,
     detail: <RolePreview />,
   },
   readings: {
-    tint: { top: '28 43 42', base: '13 23 24', accent: '160 232 216', opacity: 0.86 }, heading: 'font-semibold',
+    tint: { top: '28 43 42', base: '13 23 24', accent: '160 232 216', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Hostel B corridor', title: 'Record meter readings', icon: ClipboardList,
     description: 'Enter readings manually, upload a CSV, or generate sample readings with a simulator.',
     side: 'left', introX: 0, introY: 34, outroX: -38, outroY: 0, demo: true,
     detail: <p className="text-sm"><strong className="walkthrough-accent">124 kWh used</strong> <span className="text-white/80">· Hostel B · Wednesday</span></p>,
   },
   'live-monitoring': {
-    tint: { top: '52 37 19', base: '23 20 17', accent: '255 209 131', opacity: 0.93 }, heading: 'font-semibold',
+    tint: { top: '52 37 19', base: '23 20 17', accent: '255 209 131', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Electrical room', title: 'Compare electricity use', icon: BarChart3,
     description: 'Switch between daily, weekly and monthly views to see when Hostel B uses the most energy.',
     side: 'right', introX: 34, introY: 18, outroX: 16, outroY: -30, demo: true,
     detail: <ElectricityChart />,
   },
   alerts: {
-    tint: { top: '19 45 62', base: '12 24 40', accent: '164 225 255', opacity: 0.91 }, heading: 'font-semibold',
+    tint: { top: '19 45 62', base: '12 24 40', accent: '164 225 255', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Water management room', title: 'Flag high water use', icon: Droplets,
     description: 'Change the threshold to see when a sample meter would trigger an alert.',
     side: 'left', introX: -20, introY: 24, outroX: -32, outroY: 5, demo: true,
     detail: <WaterThreshold />,
   },
   savings: {
-    tint: { top: '30 56 43', base: '10 28 23', accent: '173 246 191', opacity: 0.87 }, heading: 'font-serif font-medium',
+    tint: { top: '30 56 43', base: '10 28 23', accent: '173 246 191', opacity: 0.6 }, heading: 'font-serif font-medium',
     location: 'Hostel B savings report', title: 'Track the savings goal', icon: BarChart3,
     description: 'Compare this week’s use with a baseline week to see how close the hostel is to its target.',
     side: 'left', introX: 0, introY: 30, outroX: 0, outroY: 0, demo: true,

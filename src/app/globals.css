@@ -305,11 +305,11 @@ body {
 .walkthrough-glass {
   clip-path: polygon(0 8%, 8% 8%, 11% 0, 72% 0, 76% 8%, 92% 8%, 100% 25%, 100% 100%, 7% 100%, 0 91%);
   background:
-    linear-gradient(145deg, rgb(var(--glass-top) / var(--glass-opacity)), rgb(var(--glass-base) / var(--glass-opacity))),
     radial-gradient(circle, rgb(var(--comet-accent) / 0.23) 0.75px, transparent 1px),
     linear-gradient(rgb(var(--comet-accent) / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--comet-accent) / 0.07) 1px, transparent 1px);
-  background-size: auto, 18px 18px, 22px 22px, 22px 22px;
+    linear-gradient(90deg, rgb(var(--comet-accent) / 0.07) 1px, transparent 1px),
+    linear-gradient(145deg, rgb(var(--glass-top) / var(--glass-opacity)), rgb(var(--glass-base) / var(--glass-opacity)));
+  background-size: 18px 18px, 22px 22px, 22px 22px, auto;
   border-color: rgb(var(--comet-accent) / 0.72);
   backdrop-filter: blur(18px);
 }

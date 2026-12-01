@@ -229,7 +229,7 @@ body {
 .hero-tagline { --delay: 0.18; translate: 0 calc(-26px * var(--exit-progress)); scale: calc(1 - 0.08 * var(--exit-progress)); transform-origin: left center; }
 .hero-description { --delay: 0.24; }
 .hero-explore { --delay: 0.27; translate: 0 calc(28px * var(--exit-progress)); }
-.hero-demo { --delay: 0.33; translate: calc(-18px * var(--exit-progress)) calc(13px * var(--exit-progress)); }
+.hero-walkthrough-cta { --delay: 0.33; translate: calc(-18px * var(--exit-progress)) calc(13px * var(--exit-progress)); }
 .hero-snapshot { --delay: 0.15; translate: calc(28px * var(--exit-progress)) calc(18px * var(--exit-progress)); rotate: calc(4deg * var(--exit-progress)); }
 
 /* The exterior scene interpolates independently at either end. */

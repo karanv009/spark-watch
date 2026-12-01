@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useState } from 'react';
-import { Bell, Building2, BarChart3, ClipboardList, Droplets, ShieldCheck } from 'lucide-react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
+import { Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
 import CometSurface from '@/components/CometSurface';
 import { LATER_SCENES } from '@/lib/walkthrough';
 
@@ -36,8 +36,7 @@ function RolePreview() {
   );
 }
 
-function ElectricityChart() {
-  const [period, setPeriod] = useState('Daily');
+function ElectricityChart({ period, setPeriod, expanded = false }) {
   const readings = ENERGY_PERIODS[period];
   const maximum = Math.max(...readings.map(([, value]) => value));
 
@@ -52,11 +51,11 @@ function ElectricityChart() {
       </div>
       <figure className="mt-3" data-spark-pointer="">
         <figcaption className="text-xs font-medium walkthrough-accent">Hostel B · {period} consumption (kWh)</figcaption>
-        <ul aria-live="polite" className="mt-2 grid grid-cols-4 gap-2">
+        <ul aria-live="polite" className={`mt-2 grid grid-cols-4 ${expanded ? 'gap-3 sm:gap-5' : 'gap-2'}`}>
           {readings.map(([label, value]) => (
             <li key={label} className="grid gap-1 text-center font-mono text-xs tabular-nums">
               <span className="font-semibold">{number.format(value)}</span>
-              <span aria-hidden="true" className="flex h-8 items-end rounded bg-white/5 sm:h-12">
+              <span aria-hidden="true" className={`flex items-end rounded bg-white/5 ${expanded ? 'h-28 sm:h-36' : 'h-8 sm:h-12'}`}>
                 <span className="block w-full origin-bottom rounded walkthrough-bar motion-safe:transition-all" style={{ height: `${value / maximum * 100}%` }} />
               </span>
               <span className="text-white/75">{label}</span>
@@ -65,6 +64,94 @@ function ElectricityChart() {
         </ul>
       </figure>
     </>
+  );
+}
+
+function ElectricityDetails({ dialogRef, onClose, period, setPeriod }) {
+  const readings = ENERGY_PERIODS[period];
+  const total = readings.reduce((sum, [, value]) => sum + value, 0);
+  const { accent, base } = SCENE_CONTENT['live-monitoring'].tint;
+  const [peakLabel, peakValue] = readings.reduce((peak, reading) =>
+    reading[1] > peak[1] ? reading : peak
+  );
+
+  function closeDetails() {
+    dialogRef.current.close();
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="electricity-details-title"
+      aria-describedby="electricity-details-source"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeDetails();
+      }}
+      style={{ '--comet-accent': accent, '--glass-base': base }}
+      className="fixed inset-0 m-auto h-[85dvh] max-h-none w-11/12 max-w-none overflow-auto overscroll-contain rounded-3xl border border-slate-300/40 bg-slate-900/95 text-white shadow-2xl backdrop-blur-xl backdrop:bg-black/65 md:h-[70dvh] md:w-[70vw]"
+    >
+      <div className="min-h-full bg-gradient-to-br from-slate-700/50 to-slate-950/30 p-4 sm:p-6 lg:p-8">
+        <header className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-medium tracking-wide text-slate-300">Hostel B · Electrical room</p>
+            <h2 id="electricity-details-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-3xl">
+              Electricity usage
+            </h2>
+            <p id="electricity-details-source" className="mt-1 text-sm text-slate-300">Sample meter readings in kWh</p>
+          </div>
+          <button
+            type="button"
+            autoFocus
+            aria-label="Close electricity details"
+            onClick={closeDetails}
+            className="rounded-full border border-white/20 p-2 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <X aria-hidden="true" className="h-5 w-5" />
+          </button>
+        </header>
+
+        <dl aria-live="polite" className="mt-5 grid gap-2 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <dt className="text-sm text-slate-300">Total shown</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums">{number.format(total)} kWh</dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <dt className="text-sm text-slate-300">Average per reading</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums">{number.format(total / readings.length)} kWh</dd>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <dt className="text-sm text-slate-300">Peak reading · {peakLabel}</dt>
+            <dd className="mt-1 text-xl font-semibold tabular-nums">{number.format(peakValue)} kWh</dd>
+          </div>
+        </dl>
+
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4">
+            <ElectricityChart period={period} setPeriod={setPeriod} expanded />
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4">
+            <table className="w-full text-left text-sm">
+              <caption className="mb-2 text-left font-semibold">Reading breakdown</caption>
+              <thead className="text-slate-300">
+                <tr>
+                  <th scope="col" className="pb-2 font-medium">Period</th>
+                  <th scope="col" className="pb-2 text-right font-medium">Usage (kWh)</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {readings.map(([label, value]) => (
+                  <tr key={label} className="border-t border-white/10">
+                    <th scope="row" className="py-2 font-normal">{label}</th>
+                    <td className="py-2 text-right">{number.format(value)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }
 
@@ -155,7 +242,6 @@ const SCENE_CONTENT = {
     location: 'Electrical room', title: 'Compare electricity use', icon: BarChart3,
     description: 'Switch between daily, weekly and monthly views to see when Hostel B uses the most energy.',
     side: 'right', introX: 34, introY: 18, outroX: 16, outroY: -30,
-    detail: <ElectricityChart />,
   },
   alerts: {
     tint: { top: '35 56 73', base: '17 30 45', accent: '190 219 240', opacity: 0.6 }, heading: 'font-semibold',
@@ -174,41 +260,97 @@ const SCENE_CONTENT = {
 };
 
 const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
+  const [period, setPeriod] = useState('Daily');
+  const dialogRef = useRef(null);
+  const openerRef = useRef(null);
+  const previousOverflow = useRef(null);
+
+  function restoreScroll() {
+    if (previousOverflow.current === null) return;
+    document.documentElement.style.overflowY = previousOverflow.current;
+    previousOverflow.current = null;
+  }
+
+  useEffect(() => restoreScroll, []);
+
+  function openElectricityDetails() {
+    const dialog = dialogRef.current;
+    if (dialog.open) return;
+    dialog.showModal();
+    const root = document.documentElement;
+    previousOverflow.current = root.style.overflowY;
+    root.style.overflowY = 'hidden';
+  }
+
+  function handleElectricityDetailsClose() {
+    restoreScroll();
+    openerRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleElectricityCardClick(event) {
+    if (event.target.closest('button') || window.getSelection()?.toString()) return;
+    openElectricityDetails();
+  }
+
   return (
-    <div ref={ref} className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-white md:bottom-8 md:pl-28 md:pr-8">
-      {LATER_SCENES.map(({ id }) => {
-        const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
-        return (
-          <div key={id} hidden>
-            <CometSurface
-              className={`walkthrough-scene pointer-events-auto w-full max-w-sm ${side === 'right' ? 'md:ml-auto' : ''}`}
-              surfaceClassName="walkthrough-glass rounded-2xl border shadow-2xl backdrop-blur-md sm:rounded-3xl"
-              style={{
-                '--intro-x': `${introX}px`, '--intro-y': `${introY}px`,
-                '--outro-x': `${outroX}px`, '--outro-y': `${outroY}px`,
-                '--glass-top': tint.top, '--glass-base': tint.base,
-                '--comet-accent': tint.accent, '--glass-opacity': tint.opacity,
-              }}
-            >
-              <section
-                aria-labelledby={`walkthrough-${id}-title`}
-                className="max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)]"
+    <>
+      <div ref={ref} className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-white md:bottom-8 md:pl-28 md:pr-8">
+        {LATER_SCENES.map(({ id }) => {
+          const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
+          const isElectricity = id === 'live-monitoring';
+          return (
+            <div key={id} hidden>
+              <CometSurface
+                className={`walkthrough-scene pointer-events-auto w-full max-w-sm ${side === 'right' ? 'md:ml-auto' : ''}`}
+                surfaceClassName="walkthrough-glass rounded-2xl border shadow-2xl backdrop-blur-md sm:rounded-3xl"
+                style={{
+                  '--intro-x': `${introX}px`, '--intro-y': `${introY}px`,
+                  '--outro-x': `${outroX}px`, '--outro-y': `${outroY}px`,
+                  '--glass-top': tint.top, '--glass-base': tint.base,
+                  '--comet-accent': tint.accent, '--glass-opacity': tint.opacity,
+                }}
               >
-                <div className="walkthrough-caption walkthrough-accent flex items-center justify-between gap-2 text-xs font-semibold tracking-wide">
-                  <span className="flex items-center gap-2">
-                    <span className="walkthrough-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg"><Icon aria-hidden="true" className="h-4 w-4" /></span>
-                    {location}
-                  </span>
-                </div>
-                <h2 id={`walkthrough-${id}-title`} className={`walkthrough-title mt-2.5 text-xl leading-tight tracking-tight sm:text-[1.65rem] ${heading}`}>{title}</h2>
-                <p className="walkthrough-description mt-1.5 text-sm leading-relaxed text-white/90">{description}</p>
-                <div className="walkthrough-detail walkthrough-data mt-3 rounded-xl border p-3">{detail}</div>
-              </section>
-            </CometSurface>
-          </div>
-        );
-      })}
-    </div>
+                <section
+                  aria-labelledby={`walkthrough-${id}-title`}
+                  onClick={isElectricity ? handleElectricityCardClick : undefined}
+                  className={`max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)] ${isElectricity ? 'cursor-pointer' : ''}`}
+                >
+                  <div className="walkthrough-caption walkthrough-accent flex items-center justify-between gap-2 text-xs font-semibold tracking-wide">
+                    <span className="flex items-center gap-2">
+                      <span className="walkthrough-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg"><Icon aria-hidden="true" className="h-4 w-4" /></span>
+                      {location}
+                    </span>
+                  </div>
+                  <h2 id={`walkthrough-${id}-title`} className={`walkthrough-title mt-2.5 text-xl leading-tight tracking-tight sm:text-[1.65rem] ${heading}`}>{title}</h2>
+                  <p className="walkthrough-description mt-1.5 text-sm leading-relaxed text-white/90">{description}</p>
+                  <div className="walkthrough-detail walkthrough-data mt-3 rounded-xl border p-3">
+                    {isElectricity ? <ElectricityChart period={period} setPeriod={setPeriod} /> : detail}
+                  </div>
+                    {isElectricity && (
+                      <button
+                        ref={openerRef}
+                        type="button"
+                        aria-haspopup="dialog"
+                        className={optionClass + ' walkthrough-detail mt-3 inline-flex items-center gap-1.5'}
+                        onClick={openElectricityDetails}
+                      >
+                        <Expand aria-hidden="true" className="h-3.5 w-3.5" />
+                        View details
+                      </button>
+                    )}
+                </section>
+              </CometSurface>
+            </div>
+          );
+        })}
+      </div>
+      <ElectricityDetails
+        dialogRef={dialogRef}
+        onClose={handleElectricityDetailsClose}
+        period={period}
+        setPeriod={setPeriod}
+      />
+    </>
   );
 });
 

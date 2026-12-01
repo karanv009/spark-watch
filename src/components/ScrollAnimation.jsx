@@ -71,13 +71,13 @@ function useSmokeCursor(cursorRef, sceneFrameRef, loaded) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       for (const point of points) {
         const age = Math.max(0, (now - point.time) / CURSOR_LINGER_MS);
-        const radius = (point.burst ? 38 : 13) + age * 22;
+        const radius = (point.burst ? 46 : 17) + age * 22;
         const x = point.x + point.drift * age;
         const y = point.y - age * 15;
         const glow = context.createRadialGradient(x, y, 0, x, y, radius);
-        glow.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
-        glow.addColorStop(0.18, 'rgba(255, 255, 255, 0.17)');
-        glow.addColorStop(0.52, 'rgba(154, 154, 168, 0.08)');
+        glow.addColorStop(0, 'rgba(255, 255, 255, 0.54)');
+        glow.addColorStop(0.18, 'rgba(255, 255, 255, 0.29)');
+        glow.addColorStop(0.52, 'rgba(154, 154, 168, 0.15)');
         glow.addColorStop(1, 'rgba(154, 154, 168, 0)');
         context.globalAlpha = (1 - age) ** 2;
         context.fillStyle = glow;

@@ -45,13 +45,10 @@ const CARD_DEPTH = 175;
 const CARD_DELAY = 4000;
 
 function HostelCardStack() {
-  const reducedMotion = useReducedMotion();
-  {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (hovered || focused || dragging || reducedMotion) return;

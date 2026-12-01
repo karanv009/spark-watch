@@ -229,7 +229,7 @@ export default function HeroContent() {
           <ExploreCampusButton />
         </div>
 
-        <div className="hero-scroll hero-demo">
+        <div className="hero-scroll hero-walkthrough-cta">
           <button
             onClick={handleViewWalkthrough}
             className="pointer-events-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/[0.04] backdrop-blur-sm text-white/90 font-medium text-sm border border-white/[0.1] hover:bg-white/[0.08] hover:text-white transition-all duration-300 flex items-center gap-2"

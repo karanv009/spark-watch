@@ -111,7 +111,7 @@ export default function Navbar() {
                 A sustainability and energy monitoring prototype for MNNIT Allahabad.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-white/80">
-                Follow electricity and water from campus buildings to individual meters. The walkthrough uses demo data to show how usage trends and alerts can help spot waste.
+                Follow electricity and water from campus buildings to individual meters. The walkthrough uses sample readings to show how usage trends and alerts can help spot waste.
               </p>
             </section>
           )}

@@ -41,8 +41,8 @@ export default function Home() {
       {/* UI Overlay Components */}
       <Navbar />
       <CampusDock />
-      <div className="hero-scene pointer-events-none fixed inset-x-0 bottom-20 top-16 z-20 flex items-end px-5 sm:px-8 md:bottom-8 md:pl-28 lg:pr-12 xl:px-36">
-        <div className="mx-auto grid max-h-full w-full max-w-7xl items-end gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="hero-scene pointer-events-none fixed inset-x-0 bottom-20 top-16 z-20 flex items-end px-5 sm:px-8 md:bottom-8 md:pl-28 lg:bottom-5 lg:pr-6 xl:pl-36 xl:pr-8">
+        <div className="mx-auto grid max-h-full w-full max-w-7xl items-end gap-4 sm:gap-6 lg:mr-0 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_21rem]">
           <HeroContent />
           <CampusStatistics />
         </div>

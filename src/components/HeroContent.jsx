@@ -150,6 +150,7 @@ function ExploreCampusButton() {
         top: window.innerHeight,
         behavior: reducedMotion ? 'instant' : 'smooth',
       })}
+      data-spark-pointer=""
       onPointerMove={moveLight}
       onPointerLeave={() => {
         lightX.set(100);

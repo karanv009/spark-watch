@@ -45,22 +45,20 @@ const CARD_DEPTH = 175;
 const CARD_DELAY = 4000;
 
 function HostelCardStack() {
+  const reducedMotion = useReducedMotion();
+  const cardX = useSpring(0, { stiffness: 200, damping: 26 });
+  const cardY = useSpring(0, { stiffness: 200, damping: 26 });
+  const glowVisible = useSpring(0, { stiffness: 200, damping: 26 });
+  const cardRotateX = useTransform(cardY, (value) => -value * 8);
+  const cardRotateY = useTransform(cardX, (value) => value * 10);
+  const glowX = useTransform(cardX, [-1, 1], [0, 100]);
+  const glowY = useTransform(cardY, [-1, 1], [0, 100]);
+  const cardGlow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.2), transparent 65%)`; {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const reducedMotion = useReducedMotion();
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const spring = { stiffness: 180, damping: 24 };
-  const smoothX = useSpring(pointerX, spring);
-  const smoothY = useSpring(pointerY, spring);
-  const parallaxX = useTransform(smoothX, (x) => x * 9);
-  const rotateX = useTransform(smoothY, (y) => -y * 6);
-  const rotateY = useTransform(smoothX, (x) => x * 8);
-  const glowX = useTransform(smoothX, [-1, 1], [0, 100]);
-  const glowY = useTransform(smoothY, [-1, 1], [0, 100]);
-  const glow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.20), transparent 65%)`;
 
   useEffect(() => {
     if (hovered || focused || dragging || reducedMotion) return;
@@ -78,18 +76,10 @@ function HostelCardStack() {
   return (
     <section
       aria-label="Explore parts of Hostel B"
-      className="hostel-scroll hostel-stack pointer-events-auto w-[min(70vw,355px)] self-start md:self-end md:order-first"
+      className="hostel-scroll hostel-stack pointer-events-auto w-[min(70vw,355px)] self-start md:self-end md:order-last"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
-        pointerX.set(0);
-        pointerY.set(0);
-      }}
-      onMouseMove={(event) => {
-        if (reducedMotion) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        pointerX.set(clampProgress((event.clientX - bounds.left) / bounds.width) * 2 - 1);
-        pointerY.set(clampProgress((event.clientY - bounds.top) / bounds.height) * 2 - 1);
       }}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
@@ -98,13 +88,7 @@ function HostelCardStack() {
     >
       <motion.div
         className="relative h-44 sm:h-52 md:h-64"
-        style={{
-          perspective: 850,
-          transformPerspective: 850,
-          x: reducedMotion ? 0 : parallaxX,
-          rotateX: reducedMotion ? 0 : rotateX,
-          rotateY: reducedMotion ? 0 : rotateY,
-        }}
+        style={{ perspective: 850, transformPerspective: 850 }}
       >
         {HOSTEL_CARDS.map((card, index) => {
           const position = (index - active + HOSTEL_CARDS.length) % HOSTEL_CARDS.length;
@@ -143,13 +127,6 @@ function HostelCardStack() {
               }}
               className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-spark-mint/20 bg-[#111c19]/90 shadow-2xl"
             >
-              {front && !reducedMotion && (
-                <motion.span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{ background: glow, opacity: hovered ? 1 : 0 }}
-                />
-              )}
               <h3 className="relative px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
                 {card.title}
               </h3>
@@ -383,7 +360,24 @@ export default function ScrollAnimation() {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
-        <div className="hostel-scroll hostel-panel max-w-xs md:order-last rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
+        <motion.div
+          className="hostel-scroll hostel-panel pointer-events-auto max-w-xs md:order-first md:max-w-sm"
+          onPointerMove={(event) => {
+            if (reducedMotion || event.pointerType !== 'mouse') return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            cardX.set(clampProgress((event.clientX - bounds.left) / bounds.width) * 2 - 1);
+            cardY.set(clampProgress((event.clientY - bounds.top) / bounds.height) * 2 - 1);
+            glowVisible.set(1);
+          }}
+          onPointerLeave={() => {
+            cardX.set(0);
+            cardY.set(0);
+            glowVisible.set(0);
+          }}
+          style={{ transformPerspective: 850, rotateX: reducedMotion ? 0 : cardRotateX, rotateY: reducedMotion ? 0 : cardRotateY }}
+        >
+          <div className="relative isolate rounded-2xl border border-spark-mint/20 bg-[#101d18]/80 p-4 text-white shadow-xl backdrop-blur-md md:p-6">
+            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: cardGlow, opacity: reducedMotion ? 0 : glowVisible }} />
           <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"
@@ -398,7 +392,8 @@ export default function ScrollAnimation() {
           <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
-        </div>
+          </div>
+        </motion.div>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
 

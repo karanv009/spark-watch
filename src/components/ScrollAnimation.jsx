@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { Droplets, Zap } from 'lucide-react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 
 /* ─── Frame manifest ─────────────────────────── */
 const FRAMES = [];
@@ -121,6 +121,128 @@ function useSmokeCursor(cursorRef, sceneFrameRef, loaded) {
   }, [cursorRef, sceneFrameRef, loaded]);
 }
 
+const HOSTEL_CARDS = [
+  { title: 'Building overview', image: FRAMES[107], detail: 'Compare electricity and water use across buildings.' },
+  { title: 'Lobby & common areas', image: FRAMES[284], detail: 'Check after-hours lighting use in shared spaces.' },
+  { title: 'Electrical room', image: FRAMES[567], detail: 'Compare daily energy use in kWh to spot peaks.' },
+  { title: 'Water management room', image: FRAMES[829], detail: 'Track litres used and flag days above the water limit.' },
+];
+
+const CARD_DISTANCE = 70;
+const VERTICAL_DISTANCE = 50;
+const CARD_DEPTH = 175;
+const CARD_DELAY = 4000;
+
+function HostelCardStack() {
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const pointerX = useMotionValue(0);
+  const parallaxX = useSpring(pointerX, { stiffness: 180, damping: 24 });
+
+  useEffect(() => {
+    if (hovered || focused || dragging || reducedMotion) return;
+
+    const timer = window.setTimeout(() => {
+      setActive((index) => (index + 1) % HOSTEL_CARDS.length);
+    }, CARD_DELAY);
+    return () => window.clearTimeout(timer);
+  }, [active, hovered, focused, dragging, reducedMotion]);
+
+  function swap(direction) {
+    setActive((index) => (index + direction + HOSTEL_CARDS.length) % HOSTEL_CARDS.length);
+  }
+
+  return (
+    <section
+      aria-label="Explore parts of Hostel B"
+      className="pointer-events-auto w-[min(70vw,355px)] self-start md:self-end"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        pointerX.set(0);
+      }}
+      onMouseMove={(event) => {
+        if (reducedMotion) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        pointerX.set((event.clientX - bounds.left - bounds.width / 2) * 0.5 * 0.1);
+      }}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+    >
+      <motion.div
+        className="relative h-44 sm:h-52 md:h-64"
+        style={{ perspective: 850, x: parallaxX }}
+      >
+        {HOSTEL_CARDS.map((card, index) => {
+          const position = (index - active + HOSTEL_CARDS.length) % HOSTEL_CARDS.length;
+          const front = position === 0;
+          const spread = hovered && !reducedMotion ? 1.12 : 1;
+
+          return (
+            <motion.article
+              key={card.title}
+              aria-hidden={!front}
+              initial={false}
+              animate={{
+                x: position * CARD_DISTANCE * spread,
+                y: -position * VERTICAL_DISTANCE * spread,
+                z: -position * CARD_DEPTH,
+                skewY: reducedMotion ? 0 : 6,
+                opacity: 1 - position * 0.5 / (HOSTEL_CARDS.length - 1),
+              }}
+              transition={reducedMotion ? { duration: 0 } : { type: 'spring', duration: 1, bounce: 0.15 }}
+              drag={front && !reducedMotion ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.45}
+              dragMomentum={false}
+              onDragStart={() => setDragging(true)}
+              onDragEnd={(_, info) => {
+                setDragging(false);
+                if (Math.abs(info.offset.x) > 35 || Math.abs(info.velocity.x) > 300) {
+                  swap(info.offset.x < 0 ? 1 : -1);
+                }
+              }}
+              style={{
+                zIndex: HOSTEL_CARDS.length - position,
+                pointerEvents: front ? 'auto' : 'none',
+                touchAction: 'pan-y',
+              }}
+              className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-white/20 bg-[#111c19] shadow-2xl"
+            >
+              <h3 className="px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
+                {card.title}
+              </h3>
+              <img
+                src={card.image}
+                alt=""
+                draggable={false}
+                className="min-h-0 w-full flex-1 object-cover"
+              />
+              <p className="px-4 py-2 text-xs leading-snug text-white/90 md:px-5 md:py-3 md:text-sm">
+                {card.detail}
+              </p>
+            </motion.article>
+          );
+        })}
+      </motion.div>
+      <div className="relative z-10 mt-2 flex items-center justify-between gap-2 text-sm">
+        <button type="button" onClick={() => swap(-1)} aria-label="Previous hostel card"
+          className="rounded-full bg-black/80 px-3 py-1 text-white hover:bg-spark-forest">←</button>
+        <span className="rounded-full bg-black/80 px-3 py-1 text-white">
+          {active + 1} / {HOSTEL_CARDS.length}
+        </span>
+        <button type="button" onClick={() => swap(1)} aria-label="Next hostel card"
+          className="rounded-full bg-black/80 px-3 py-1 text-white hover:bg-spark-forest">→</button>
+      </div>
+    </section>
+  );
+}
+
 export default function ScrollAnimation() {
   const canvasRef = useRef(null);
   const cursorRef = useRef(null);
@@ -131,9 +253,11 @@ export default function ScrollAnimation() {
     currentFrame: 0,
     targetFrame: 0,
     raf: null,
+    showHostelCards: false,
   });
   const [progress, setProgress] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [showHostelCards, setShowHostelCards] = useState(false);
   useSmokeCursor(cursorRef, sceneFrameRef, loaded);
 
   useEffect(() => {
@@ -172,6 +296,12 @@ export default function ScrollAnimation() {
       ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(img, dx, dy, dw, dh);
       sceneFrameRef.current = index;
+
+      const showCards = index > HOSTEL_EXTERIOR_START && index < HOSTEL_EXTERIOR_END;
+      if (showCards !== state.showHostelCards) {
+        state.showHostelCards = showCards;
+        setShowHostelCards(showCards);
+      }
 
       const overlay = hostelExteriorRef.current;
       if (overlay) {
@@ -310,7 +440,7 @@ export default function ScrollAnimation() {
       <section
         ref={hostelExteriorRef}
         aria-labelledby="hostel-exterior-title"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 px-5 text-white md:bottom-14 md:px-0 md:pl-28"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-14 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-[max(6rem,9vw)]"
         style={{ opacity: 0, visibility: 'hidden' }}
       >
         <div className="max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
@@ -325,27 +455,11 @@ export default function ScrollAnimation() {
             Follow the hostel’s electricity and water supply to the meters that record usage.
           </p>
 
-          <dl className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-spark-amber/10 p-3">
-              <dt className="flex items-center gap-2 text-sm font-semibold text-spark-amber">
-                <Zap aria-hidden="true" className="h-4 w-4 shrink-0" />
-                Electricity
-              </dt>
-              <dd className="mt-1 text-xs text-white/80">Energy used · kWh</dd>
-            </div>
-            <div className="rounded-xl bg-spark-water/10 p-3">
-              <dt className="flex items-center gap-2 text-sm font-semibold text-spark-water">
-                <Droplets aria-hidden="true" className="h-4 w-4 shrink-0" />
-                Water
-              </dt>
-              <dd className="mt-1 text-xs text-white/80">Volume used · L</dd>
-            </div>
-          </dl>
-
-          <p className="mt-4 flex items-center gap-2 text-sm font-medium text-spark-mint">
+          <p className="mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
         </div>
+        {loaded && showHostelCards && <HostelCardStack />}
       </section>
 
       <canvas

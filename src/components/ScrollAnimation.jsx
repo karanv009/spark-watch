@@ -119,7 +119,7 @@ function HostelCardStack() {
                 pointerEvents: front ? 'auto' : 'none',
                 touchAction: 'pan-y',
               }}
-              className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-spark-mint/20 bg-[#111c19]/90 shadow-2xl"
+              className="hud-hostel-card absolute inset-0 flex flex-col overflow-hidden border bg-slate-950/60 shadow-2xl backdrop-blur-md"
             >
               <h3 className="relative px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
                 {card.title}
@@ -128,7 +128,7 @@ function HostelCardStack() {
                 src={card.image}
                 alt=""
                 draggable={false}
-                className="min-h-0 w-full flex-1 object-cover"
+                className="min-h-0 w-full flex-1 object-cover opacity-60"
               />
               <p className="relative px-4 py-2 text-xs leading-snug text-white/90 md:px-5 md:py-3 md:text-sm">
                 {card.detail}

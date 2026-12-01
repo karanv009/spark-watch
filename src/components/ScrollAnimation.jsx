@@ -42,6 +42,16 @@ export default function ScrollAnimation() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (!loaded) return;
+
+    // Start the title reveal as the loading overlay clears.
+    const timer = window.setTimeout(() => {
+      window.dispatchEvent(new Event('spark-watch:campus-ready'));
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [loaded]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 

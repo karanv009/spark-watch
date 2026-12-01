@@ -191,8 +191,7 @@ export default function HeroContent() {
     <div className="min-w-0 pb-1 lg:pb-4">
       {/* ── Live campus monitoring label ── */}
       <div
-        className="anim-fade-in"
-        style={{ animationDelay: '0.5s' }}
+        className="anim-fade-in hero-scroll hero-campus-label"
       >
         <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs md:text-sm text-spark-mint/80 font-medium tracking-wider uppercase">
           <span className="w-2 h-2 rounded-full bg-spark-mint animate-pulse" />
@@ -203,14 +202,12 @@ export default function HeroContent() {
       {/* ── Main heading ── */}
       <h1 className="mt-3 max-w-2xl">
         <span
-          className="block text-[clamp(2rem,5vw,4.25rem)] font-bold text-white leading-[1.08] tracking-tight anim-slide-up"
-          style={{ animationDelay: '0.7s' }}
+          className="block text-[clamp(2rem,5vw,4.25rem)] font-bold text-white leading-[1.08] tracking-tight hero-scroll hero-title"
         >
           <ParticleTitle />
         </span>
         <span
-          className="block mt-1 text-[clamp(1.4rem,3.1vw,2.65rem)] font-bold text-spark-mint leading-[1.08] tracking-tight anim-slide-up"
-          style={{ animationDelay: '0.9s' }}
+          className="block mt-1 text-[clamp(1.4rem,3.1vw,2.65rem)] font-bold text-spark-mint leading-[1.08] tracking-tight hero-scroll hero-tagline"
         >
           A Sustainable Future.
         </span>
@@ -218,8 +215,7 @@ export default function HeroContent() {
 
       {/* ── Description ── */}
       <p
-        className="mt-3 max-w-sm text-sm text-white/90 sm:text-base leading-relaxed anim-fade-in"
-        style={{ animationDelay: '1.1s' }}
+        className="mt-3 max-w-sm text-sm text-white/90 sm:text-base leading-relaxed hero-scroll hero-description"
       >
         See how campus buildings use electricity and water, from shared spaces to individual meters.
       </p>
@@ -229,17 +225,21 @@ export default function HeroContent() {
         className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3 anim-slide-up"
         style={{ animationDelay: '1.3s' }}
       >
-        <ExploreCampusButton />
+        <div className="hero-scroll hero-explore">
+          <ExploreCampusButton />
+        </div>
 
-        <button
-          onClick={handleWatchDemo}
-          className="pointer-events-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/[0.04] backdrop-blur-sm text-white/90 font-medium text-sm border border-white/[0.1] hover:bg-white/[0.08] hover:text-white transition-all duration-300 flex items-center gap-2"
-        >
-          <span className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center">
-            <span className="text-[10px] ml-[1px]">▶</span>
-          </span>
-          Watch Demo
-        </button>
+        <div className="hero-scroll hero-demo">
+          <button
+            onClick={handleWatchDemo}
+            className="pointer-events-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/[0.04] backdrop-blur-sm text-white/90 font-medium text-sm border border-white/[0.1] hover:bg-white/[0.08] hover:text-white transition-all duration-300 flex items-center gap-2"
+          >
+            <span className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center">
+              <span className="text-[10px] ml-[1px]">▶</span>
+            </span>
+            Watch Demo
+          </button>
+        </div>
       </div>
     </div>
   );

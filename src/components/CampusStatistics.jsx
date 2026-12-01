@@ -35,7 +35,7 @@ export default function CampusStatistics() {
   return (
     <aside
       aria-labelledby="campus-snapshot-title"
-      className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#101d18]/90 p-3 text-white shadow-xl backdrop-blur-md sm:p-4 lg:rounded-3xl lg:p-5"
+      className="hero-scroll hero-snapshot w-full max-w-sm rounded-2xl border border-white/15 bg-[#101d18]/90 p-3 text-white shadow-xl backdrop-blur-md sm:p-4 lg:rounded-3xl lg:p-5"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="campus-snapshot-title" className="text-sm font-semibold sm:text-base">

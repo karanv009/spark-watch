@@ -21,12 +21,15 @@ const HOSTEL_EXTERIOR_START = 86;
 const HOSTEL_EXTERIOR_END = 165;
 const HOSTEL_EXTERIOR_FADE_FRAMES = 18;
 
-function getHostelExteriorOpacity(frame) {
-  return Math.max(0, Math.min(
-    1,
-    (frame - HOSTEL_EXTERIOR_START) / HOSTEL_EXTERIOR_FADE_FRAMES,
-    (HOSTEL_EXTERIOR_END - frame) / HOSTEL_EXTERIOR_FADE_FRAMES,
-  ));
+function clampProgress(value) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function getHostelSceneProgress(frame) {
+  return {
+    entryOffset: 1 - clampProgress((frame - HOSTEL_EXTERIOR_START) / HOSTEL_EXTERIOR_FADE_FRAMES),
+    exitOffset: 1 - clampProgress((HOSTEL_EXTERIOR_END - frame) / HOSTEL_EXTERIOR_FADE_FRAMES),
+  };
 }
 
 const HOSTEL_CARDS = [
@@ -66,7 +69,7 @@ function HostelCardStack() {
   return (
     <section
       aria-label="Explore parts of Hostel B"
-      className="pointer-events-auto w-[min(70vw,355px)] self-start md:self-end"
+      className="hostel-scroll hostel-stack pointer-events-auto w-[min(70vw,355px)] self-start md:self-end"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -184,6 +187,8 @@ export default function ScrollAnimation() {
     const state = stateRef.current;
 
     /* ── Draw a single frame (cover-fit) ── */
+    let lastHostelFrame = -1;
+
     function drawFrame(index) {
       const img = state.images[index];
       if (!img || !ctx) return;
@@ -209,10 +214,12 @@ export default function ScrollAnimation() {
       }
 
       const overlay = hostelExteriorRef.current;
-      if (overlay) {
-        const opacity = getHostelExteriorOpacity(index);
-        overlay.style.opacity = String(opacity);
-        overlay.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      if (overlay && index !== lastHostelFrame) {
+        lastHostelFrame = index;
+        const { entryOffset, exitOffset } = getHostelSceneProgress(index);
+        overlay.style.setProperty('--hostel-entry', String(entryOffset));
+        overlay.style.setProperty('--hostel-exit', String(exitOffset));
+        overlay.style.visibility = showCards ? 'visible' : 'hidden';
       }
     }
 
@@ -254,6 +261,10 @@ export default function ScrollAnimation() {
       document.documentElement.style.setProperty(
         '--hero-fade',
         heroFade.toFixed(4),
+      );
+      document.documentElement.style.setProperty(
+        '--hero-visibility',
+        heroFade > 0 ? 'visible' : 'hidden',
       );
     }
 
@@ -346,21 +357,21 @@ export default function ScrollAnimation() {
         ref={hostelExteriorRef}
         aria-labelledby="hostel-exterior-title"
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-14 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-[max(6rem,9vw)]"
-        style={{ opacity: 0, visibility: 'hidden' }}
+        style={{ visibility: 'hidden' }}
       >
-        <div className="max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
-          <p className="text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
+        <div className="hostel-scroll hostel-panel max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
+          <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"
-            className="mt-1 text-2xl font-semibold tracking-tight md:text-4xl"
+            className="hostel-scroll hostel-title mt-1 text-2xl font-semibold tracking-tight md:text-4xl"
           >
             Explore Hostel B
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/90">
+          <p className="hostel-scroll hostel-description mt-2 text-sm leading-relaxed text-white/90">
             Follow the hostel’s electricity and water supply to the meters that record usage.
           </p>
 
-          <p className="mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
+          <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
         </div>

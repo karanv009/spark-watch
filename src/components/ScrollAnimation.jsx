@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 
 /* ─── Frame manifest ─────────────────────────── */
 const FRAMES = [];
@@ -51,7 +51,16 @@ function HostelCardStack() {
   const [dragging, setDragging] = useState(false);
   const reducedMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
-  const parallaxX = useSpring(pointerX, { stiffness: 180, damping: 24 });
+  const pointerY = useMotionValue(0);
+  const spring = { stiffness: 180, damping: 24 };
+  const smoothX = useSpring(pointerX, spring);
+  const smoothY = useSpring(pointerY, spring);
+  const parallaxX = useTransform(smoothX, (x) => x * 9);
+  const rotateX = useTransform(smoothY, (y) => -y * 6);
+  const rotateY = useTransform(smoothX, (x) => x * 8);
+  const glowX = useTransform(smoothX, [-1, 1], [0, 100]);
+  const glowY = useTransform(smoothY, [-1, 1], [0, 100]);
+  const glow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.20), transparent 65%)`;
 
   useEffect(() => {
     if (hovered || focused || dragging || reducedMotion) return;
@@ -74,11 +83,13 @@ function HostelCardStack() {
       onMouseLeave={() => {
         setHovered(false);
         pointerX.set(0);
+        pointerY.set(0);
       }}
       onMouseMove={(event) => {
         if (reducedMotion) return;
         const bounds = event.currentTarget.getBoundingClientRect();
-        pointerX.set((event.clientX - bounds.left - bounds.width / 2) * 0.5 * 0.1);
+        pointerX.set(clampProgress((event.clientX - bounds.left) / bounds.width) * 2 - 1);
+        pointerY.set(clampProgress((event.clientY - bounds.top) / bounds.height) * 2 - 1);
       }}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
@@ -87,7 +98,13 @@ function HostelCardStack() {
     >
       <motion.div
         className="relative h-44 sm:h-52 md:h-64"
-        style={{ perspective: 850, x: parallaxX }}
+        style={{
+          perspective: 850,
+          transformPerspective: 850,
+          x: reducedMotion ? 0 : parallaxX,
+          rotateX: reducedMotion ? 0 : rotateX,
+          rotateY: reducedMotion ? 0 : rotateY,
+        }}
       >
         {HOSTEL_CARDS.map((card, index) => {
           const position = (index - active + HOSTEL_CARDS.length) % HOSTEL_CARDS.length;
@@ -124,9 +141,16 @@ function HostelCardStack() {
                 pointerEvents: front ? 'auto' : 'none',
                 touchAction: 'pan-y',
               }}
-              className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-white/20 bg-[#111c19] shadow-2xl"
+              className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-spark-mint/20 bg-[#111c19]/90 shadow-2xl"
             >
-              <h3 className="px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
+              {front && !reducedMotion && (
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{ background: glow, opacity: hovered ? 1 : 0 }}
+                />
+              )}
+              <h3 className="relative px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
                 {card.title}
               </h3>
               <img
@@ -135,7 +159,7 @@ function HostelCardStack() {
                 draggable={false}
                 className="min-h-0 w-full flex-1 object-cover"
               />
-              <p className="px-4 py-2 text-xs leading-snug text-white/90 md:px-5 md:py-3 md:text-sm">
+              <p className="relative px-4 py-2 text-xs leading-snug text-white/90 md:px-5 md:py-3 md:text-sm">
                 {card.detail}
               </p>
             </motion.article>
@@ -356,7 +380,7 @@ export default function ScrollAnimation() {
       <section
         ref={hostelExteriorRef}
         aria-labelledby="hostel-exterior-title"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-14 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-[max(6rem,9vw)]"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-24 xl:pr-28"
         style={{ visibility: 'hidden' }}
       >
         <div className="hostel-scroll hostel-panel max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">

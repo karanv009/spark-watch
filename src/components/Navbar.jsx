@@ -9,7 +9,7 @@ const OPENING_SCENE_END = 800;
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home', icon: House },
-  { label: 'Analytics', href: '#live-monitoring', icon: ChartNoAxesColumnIncreasing },
+  { label: 'Analytics', href: '#live-monitoring', icon: BarChart3 },
   { label: 'Buildings', href: '#facilities', icon: Building2 },
   { label: 'Savings', href: '#savings', icon: CircleHelp },
   { label: 'Contact', href: '#contact', icon: Mail },

@@ -32,7 +32,7 @@ function getHostelExteriorOpacity(frame) {
 const HOSTEL_CARDS = [
   { title: 'Building overview', image: FRAMES[107], detail: 'Compare electricity and water use across buildings.' },
   { title: 'Lobby & common areas', image: FRAMES[284], detail: 'Check after-hours lighting use in shared spaces.' },
-  { title: 'Electrical room', image: FRAMES[567], detail: 'Compare daily energy use in kWh to spot peaks.' },
+  { title: 'Electrical room', electricity: true, image: FRAMES[567], detail: 'Compare daily energy use in kWh to spot peaks.' },
   { title: 'Water management room', image: FRAMES[829], detail: 'Track litres used and flag days above the water limit.' },
 ];
 
@@ -95,6 +95,7 @@ function HostelCardStack() {
             <motion.article
               key={card.title}
               aria-hidden={!front}
+              data-spark-pointer={front && card.electricity ? '' : undefined}
               initial={false}
               animate={{
                 x: position * CARD_DISTANCE * spread,

@@ -179,8 +179,8 @@ function ExploreCampusButton() {
 }
 
 export default function HeroContent() {
-  /** Auto-scroll through the animation as a quick "demo" */
-  const handleWatchDemo = () => {
+  /** Auto-scroll through the animation as a guided walkthrough */
+  const handleViewWalkthrough = () => {
     window.scrollTo({ top: 3000, behavior: 'smooth' });
     setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -231,13 +231,13 @@ export default function HeroContent() {
 
         <div className="hero-scroll hero-demo">
           <button
-            onClick={handleWatchDemo}
+            onClick={handleViewWalkthrough}
             className="pointer-events-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/[0.04] backdrop-blur-sm text-white/90 font-medium text-sm border border-white/[0.1] hover:bg-white/[0.08] hover:text-white transition-all duration-300 flex items-center gap-2"
           >
             <span className="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center">
               <span className="text-[10px] ml-[1px]">▶</span>
             </span>
-            Watch Demo
+            View Walkthrough
           </button>
         </div>
       </div>

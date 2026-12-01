@@ -201,3 +201,274 @@ body {
     transform: none !important;
   }
 }
+
+/* Amber bolt beside the arrow on the campus CTA and electricity cards. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  [data-spark-pointer] {
+    cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202v20l5-5%204%208%204-2-4-8h7z%22%20fill%3D%22white%22%20stroke%3D%22%2317201c%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m25%208-7%2011h6l-2%209%209-13h-6z%22%20fill%3D%22%23ffc857%22%20stroke%3D%22%23503200%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 2, auto;
+  }
+
+  button[data-spark-pointer] {
+    cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20d%3D%22M3%202v20l5-5%204%208%204-2-4-8h7z%22%20fill%3D%22white%22%20stroke%3D%22%2317201c%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m25%208-7%2011h6l-2%209%209-13h-6z%22%20fill%3D%22%23ffc857%22%20stroke%3D%22%23503200%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") 3 2, pointer;
+  }
+}
+
+/* Opening scene progress runs from 0 to 1 as the hero scrolls away. */
+.hero-scene {
+  --hero-exit: calc(1 - var(--hero-fade, 1));
+  visibility: var(--hero-visibility, visible);
+}
+
+.hero-scroll {
+  --exit-progress: clamp(0, calc((var(--hero-exit) - var(--delay, 0)) * 1.5), 1);
+  opacity: calc(1 - var(--exit-progress));
+}
+
+.hero-campus-label { translate: 0 calc(-20px * var(--exit-progress)); }
+.hero-title { --delay: 0.12; translate: calc(-44px * var(--exit-progress)) 0; }
+.hero-tagline { --delay: 0.18; translate: 0 calc(-26px * var(--exit-progress)); scale: calc(1 - 0.08 * var(--exit-progress)); transform-origin: left center; }
+.hero-description { --delay: 0.24; }
+.hero-explore { --delay: 0.27; translate: 0 calc(28px * var(--exit-progress)); }
+.hero-walkthrough-cta { --delay: 0.33; translate: calc(-18px * var(--exit-progress)) calc(13px * var(--exit-progress)); }
+.hero-snapshot { --delay: 0.15; translate: calc(28px * var(--exit-progress)) calc(18px * var(--exit-progress)); rotate: calc(4deg * var(--exit-progress)); }
+
+/* The exterior scene interpolates independently at either end. */
+.hostel-scroll {
+  --entry: clamp(0, calc(var(--hostel-entry, 1) * var(--entry-pace, 1)), 1);
+  --exit: var(--hostel-exit, 0);
+  opacity: calc(1 - max(var(--entry), var(--exit)));
+}
+
+.hostel-panel { translate: 0 calc(12px * var(--entry) - 8px * var(--exit)); }
+.hostel-label { translate: 0 calc(-13px * var(--entry) - 9px * var(--exit)); }
+.hostel-title { --entry-pace: 1.15; translate: calc(-24px * var(--entry)) calc(-16px * var(--exit)); }
+.hostel-description { --entry-pace: 1.35; translate: 0 calc(14px * var(--entry)); }
+.hostel-cue { --entry-pace: 1.55; scale: calc(1 - 0.12 * max(var(--entry), var(--exit))); transform-origin: left center; }
+.hostel-stack {
+  --entry-pace: 1.2;
+  translate: calc(32px * var(--entry) + 20px * var(--exit)) calc(18px * var(--exit));
+  rotate: calc(3deg * var(--entry) - 3deg * var(--exit));
+  scale: calc(1 - 0.06 * var(--entry) - 0.14 * var(--exit));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll,
+  .hostel-scroll {
+    translate: none;
+    scale: none;
+    rotate: none;
+  }
+
+  .hero-scroll {
+    animation: none;
+  }
+}
+
+/* Scene progress follows the rendered frame in either scroll direction. */
+.walkthrough-scene {
+  --coming-in: calc(1 - var(--scene-enter, 0));
+  --leaving: var(--scene-exit, 0);
+  opacity: calc(var(--scene-enter, 0) * (1 - var(--leaving)));
+  translate:
+    calc(var(--intro-x) * var(--coming-in) + var(--outro-x) * var(--leaving))
+    calc(var(--intro-y) * var(--coming-in) + var(--outro-y) * var(--leaving));
+}
+
+.walkthrough-caption {
+  translate: 0 calc(-8px * var(--coming-in) - 10px * var(--leaving));
+}
+
+.walkthrough-title {
+  translate: calc(-15px * var(--coming-in)) calc(-12px * var(--leaving));
+}
+
+.walkthrough-description {
+  opacity: clamp(0, calc(1.5 * var(--scene-enter, 0) - 0.5 - var(--leaving)), 1);
+}
+
+.walkthrough-detail {
+  opacity: clamp(0, calc(1.7 * var(--scene-enter, 0) - 0.7 - 1.2 * var(--leaving)), 1);
+  scale: calc(1 - 0.06 * var(--coming-in) - 0.04 * var(--leaving));
+  transform-origin: left bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkthrough-scene,
+  .walkthrough-caption,
+  .walkthrough-title,
+  .walkthrough-detail {
+    translate: none;
+    scale: none;
+  }
+}
+
+.walkthrough-glass {
+  clip-path: polygon(0 8%, 8% 8%, 11% 0, 72% 0, 76% 8%, 92% 8%, 100% 25%, 100% 100%, 7% 100%, 0 91%);
+  background:
+    radial-gradient(circle, rgb(var(--comet-accent) / 0.23) 0.75px, transparent 1px),
+    linear-gradient(rgb(var(--comet-accent) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--comet-accent) / 0.07) 1px, transparent 1px),
+    linear-gradient(145deg, rgb(var(--glass-top) / var(--glass-opacity)), rgb(var(--glass-base) / var(--glass-opacity)));
+  background-size: 18px 18px, 22px 22px, 22px 22px, auto;
+  border-color: rgb(var(--comet-accent) / 0.72);
+  backdrop-filter: blur(18px);
+}
+
+.walkthrough-glass > section {
+  position: relative;
+  z-index: 1;
+}
+
+.walkthrough-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(130deg, transparent 0 6px, rgb(var(--comet-accent) / 0.75) 6px 8px, transparent 8px 12px) left 13px top 12px / 30px 4px no-repeat;
+}
+
+
+.walkthrough-accent {
+  color: rgb(var(--comet-accent));
+}
+
+.walkthrough-icon,
+.walkthrough-data {
+  border-color: rgb(var(--comet-accent) / 0.17);
+}
+
+.walkthrough-icon {
+  background: rgb(var(--comet-accent) / 0.12);
+}
+
+.walkthrough-data {
+  background: rgb(0 0 0 / 0.23);
+}
+
+.walkthrough-option[aria-pressed="true"] {
+  background: rgb(var(--comet-accent));
+  border-color: rgb(var(--comet-accent));
+  color: rgb(var(--glass-base));
+}
+
+.walkthrough-bar {
+  background: rgb(var(--comet-accent) / 0.88);
+}
+
+.walkthrough-progress {
+  accent-color: rgb(var(--comet-accent));
+}
+
+
+/* Layered glass surface for the homepage campus snapshot card. */
+.campus-snapshot-sheet {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(218 255 235 / 0.5);
+  border-radius: 1.1rem;
+  background: rgb(74 132 102 / 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.campus-snapshot-sheet-back {
+  inset: 1rem 1.2rem 0.9rem 0.45rem;
+  transform: rotate(-3deg);
+}
+
+.campus-snapshot-sheet-mid {
+  inset: 0.6rem 0.65rem 0.75rem 0.15rem;
+  transform: rotate(-1.4deg);
+}
+
+.campus-snapshot-surface {
+  overflow: visible;
+  border-color: rgb(222 255 236 / 0.55);
+  background: linear-gradient(145deg, rgb(19 87 63 / 0.5), rgb(7 35 29 / 0.5));
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.22), 0 18px 45px rgb(0 15 10 / 0.3);
+}
+
+.campus-snapshot-row {
+  border-color: rgb(220 255 237 / 0.24);
+  background: rgb(223 255 239 / 0.08);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
+}
+
+.campus-snapshot-value {
+  background: rgb(4 48 35 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(220 255 237 / 0.12);
+}
+
+.campus-snapshot-clip {
+  position: absolute;
+  z-index: 40;
+  width: 1.45rem;
+  height: 1.45rem;
+  color: rgb(241 255 247 / 0.9);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+
+.campus-snapshot-clip-left {
+  top: -0.15rem;
+  left: 1.4rem;
+  transform: rotate(-36deg);
+}
+
+.campus-snapshot-clip-right {
+  top: 48%;
+  right: -0.1rem;
+  transform: rotate(42deg);
+}
+
+
+/* Electricity details popup palette and metric tiles. */
+.electricity-dialog {
+  color-scheme: dark;
+  border-color: rgb(147 197 253 / 0.42);
+  background: linear-gradient(135deg, rgb(30 41 59 / 0.98), rgb(8 15 29 / 0.98));
+}
+
+.electricity-stat {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1px solid rgb(203 213 225 / 0.13);
+  border-radius: 1rem;
+  padding: 0.8rem 0.9rem;
+  background: linear-gradient(145deg, rgb(51 65 85 / 0.64), rgb(30 41 59 / 0.5));
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.06);
+}
+
+.electricity-stat dt {
+  color: rgb(203 213 225);
+  font-size: 0.8rem;
+}
+
+.electricity-stat dd {
+  margin-top: 0.2rem;
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.electricity-stat-total { box-shadow: inset 0 -2px rgb(52 211 153 / 0.55); }
+.electricity-stat-average { box-shadow: inset 0 -2px rgb(56 189 248 / 0.55); }
+.electricity-stat-peak { box-shadow: inset 0 -2px rgb(251 191 36 / 0.55); }
+
+.electricity-panel {
+  border-color: rgb(148 163 184 / 0.15);
+  background: rgb(2 8 23 / 0.47);
+}
+
+.electricity-dialog .walkthrough-option[aria-pressed="true"] {
+  border-color: rgb(52 211 153 / 0.6);
+  background: linear-gradient(135deg, rgb(110 231 183), rgb(16 185 129));
+  color: rgb(4 25 22);
+}
+
+.electricity-dialog .walkthrough-bar {
+  background: linear-gradient(180deg, rgb(125 211 252), rgb(56 189 248 / 0.5));
+}

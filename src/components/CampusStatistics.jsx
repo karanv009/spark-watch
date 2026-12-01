@@ -67,7 +67,7 @@ export default function CampusStatistics() {
       onPointerCancel={resetCard}
     >
       <motion.div
-        className="relative isolate rounded-2xl border border-spark-mint/20 bg-gradient-to-br from-[#21382e] to-[#0c1713] p-3 text-white shadow-2xl sm:p-4 lg:rounded-3xl lg:p-5"
+        className="relative isolate rounded-2xl border border-spark-mint/20 bg-gradient-to-br from-[#21382e]/85 to-[#0c1713]/90 p-3 text-white shadow-2xl backdrop-blur-sm sm:p-4 lg:rounded-3xl lg:p-5"
         style={{
           transformPerspective: 850,
           rotateX: reducedMotion ? 0 : rotateX,

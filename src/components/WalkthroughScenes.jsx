@@ -140,35 +140,35 @@ const SCENE_CONTENT = {
     tint: { top: '41 29 49', base: '18 22 35', accent: '224 198 255', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Reception desk', title: 'Preview your role', icon: ShieldCheck,
     description: 'Select a role to see what it can do in the monitoring platform.',
-    side: 'right', introX: 32, introY: 0, outroX: 24, outroY: -10, demo: true,
+    side: 'right', introX: 32, introY: 0, outroX: 24, outroY: -10,
     detail: <RolePreview />,
   },
   readings: {
     tint: { top: '28 43 42', base: '13 23 24', accent: '160 232 216', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Hostel B corridor', title: 'Record meter readings', icon: ClipboardList,
     description: 'Enter readings manually, upload a CSV, or generate sample readings with a simulator.',
-    side: 'left', introX: 0, introY: 34, outroX: -38, outroY: 0, demo: true,
+    side: 'left', introX: 0, introY: 34, outroX: -38, outroY: 0,
     detail: <p className="text-sm"><strong className="walkthrough-accent">124 kWh used</strong> <span className="text-white/80">· Hostel B · Wednesday</span></p>,
   },
   'live-monitoring': {
     tint: { top: '52 37 19', base: '23 20 17', accent: '255 209 131', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Electrical room', title: 'Compare electricity use', icon: BarChart3,
     description: 'Switch between daily, weekly and monthly views to see when Hostel B uses the most energy.',
-    side: 'right', introX: 34, introY: 18, outroX: 16, outroY: -30, demo: true,
+    side: 'right', introX: 34, introY: 18, outroX: 16, outroY: -30,
     detail: <ElectricityChart />,
   },
   alerts: {
     tint: { top: '19 45 62', base: '12 24 40', accent: '164 225 255', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Water management room', title: 'Flag high water use', icon: Droplets,
     description: 'Change the threshold to see when a sample meter would trigger an alert.',
-    side: 'left', introX: -20, introY: 24, outroX: -32, outroY: 5, demo: true,
+    side: 'left', introX: -20, introY: 24, outroX: -32, outroY: 5,
     detail: <WaterThreshold />,
   },
   savings: {
     tint: { top: '30 56 43', base: '10 28 23', accent: '173 246 191', opacity: 0.6 }, heading: 'font-serif font-medium',
     location: 'Hostel B savings report', title: 'Track the savings goal', icon: BarChart3,
     description: 'Compare this week’s use with a baseline week to see how close the hostel is to its target.',
-    side: 'left', introX: 0, introY: 30, outroX: 0, outroY: 0, demo: true,
+    side: 'left', introX: 0, introY: 30, outroX: 0, outroY: 0,
     detail: <SavingsReport />,
   },
 };
@@ -177,7 +177,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
   return (
     <div ref={ref} className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-white md:bottom-8 md:pl-28 md:pr-8">
       {LATER_SCENES.map(({ id }) => {
-        const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, demo, detail, tint, heading } = SCENE_CONTENT[id];
+        const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
         return (
           <div key={id} hidden>
             <CometSurface
@@ -199,7 +199,6 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
                     <span className="walkthrough-icon grid h-7 w-7 shrink-0 place-items-center rounded-lg"><Icon aria-hidden="true" className="h-4 w-4" /></span>
                     {location}
                   </span>
-                  {demo && <span className="shrink-0 text-white/75">Demo</span>}
                 </div>
                 <h2 id={`walkthrough-${id}-title`} className={`walkthrough-title mt-2.5 text-xl leading-tight tracking-tight sm:text-[1.65rem] ${heading}`}>{title}</h2>
                 <p className="walkthrough-description mt-1.5 text-sm leading-relaxed text-white/90">{description}</p>

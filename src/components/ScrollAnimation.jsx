@@ -78,7 +78,7 @@ function HostelCardStack() {
   return (
     <section
       aria-label="Explore parts of Hostel B"
-      className="hostel-scroll hostel-stack pointer-events-auto w-[min(70vw,355px)] self-start md:self-end"
+      className="hostel-scroll hostel-stack pointer-events-auto w-[min(70vw,355px)] self-start md:self-end md:order-first"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
@@ -380,10 +380,10 @@ export default function ScrollAnimation() {
       <section
         ref={hostelExteriorRef}
         aria-labelledby="hostel-exterior-title"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-24 xl:pr-28"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
-        <div className="hostel-scroll hostel-panel max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
+        <div className="hostel-scroll hostel-panel max-w-xs md:order-last rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
           <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"

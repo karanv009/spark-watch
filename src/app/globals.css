@@ -328,30 +328,6 @@ body {
   background: repeating-linear-gradient(130deg, transparent 0 6px, rgb(var(--comet-accent) / 0.75) 6px 8px, transparent 8px 12px) left 13px top 12px / 30px 4px no-repeat;
 }
 
-.hud-hostel-card {
-  --hud-accent: 193 255 216;
-  clip-path: polygon(0 8%, 8% 8%, 11% 0, 72% 0, 76% 8%, 92% 8%, 100% 25%, 100% 100%, 7% 100%, 0 91%);
-  border-color: rgb(var(--hud-accent) / 0.78);
-  background-color: rgb(17 28 25 / 0.6);
-}
-
-.hud-hostel-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle, rgb(var(--hud-accent) / 0.22) 0.75px, transparent 1px),
-    linear-gradient(rgb(var(--hud-accent) / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--hud-accent) / 0.08) 1px, transparent 1px);
-  background-size: 18px 18px, 22px 22px, 22px 22px;
-}
-
-.hud-hostel-card > * {
-  position: relative;
-  z-index: 2;
-}
 
 .walkthrough-accent {
   color: rgb(var(--comet-accent));

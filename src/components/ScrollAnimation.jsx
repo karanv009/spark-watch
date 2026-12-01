@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
+import { Droplets, Zap } from 'lucide-react';
 
 /* ─── Frame manifest ─────────────────────────── */
 const FRAMES = [];
@@ -206,19 +207,37 @@ export default function ScrollAnimation() {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 px-5 text-white md:bottom-14 md:px-0 md:pl-28"
         style={{ opacity: 0, visibility: 'hidden' }}
       >
-        <div className="relative isolate max-w-xs md:max-w-md">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-4 -z-10 rounded-3xl bg-black/70 blur-xl md:-inset-6"
-          />
-          <h2 id="hostel-exterior-title" className="text-3xl font-semibold tracking-tight md:text-5xl">
+        <div className="max-w-xs rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md md:max-w-sm md:p-6">
+          <p className="text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
+          <h2
+            id="hostel-exterior-title"
+            className="mt-1 text-2xl font-semibold tracking-tight md:text-4xl"
+          >
             Explore Hostel B
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-white/90 md:text-lg">
-            See how this building uses electricity and water.
+          <p className="mt-2 text-sm leading-relaxed text-white/90">
+            Follow the hostel’s electricity and water supply to the meters that record usage.
           </p>
-          <p className="mt-5 flex items-center gap-2 text-sm font-medium text-spark-mint">
-            Go inside <span aria-hidden="true">↓</span>
+
+          <dl className="mt-4 grid grid-cols-2 gap-2">
+            <div className="rounded-xl bg-spark-amber/10 p-3">
+              <dt className="flex items-center gap-2 text-sm font-semibold text-spark-amber">
+                <Zap aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Electricity
+              </dt>
+              <dd className="mt-1 text-xs text-white/80">Energy used · kWh</dd>
+            </div>
+            <div className="rounded-xl bg-spark-water/10 p-3">
+              <dt className="flex items-center gap-2 text-sm font-semibold text-spark-water">
+                <Droplets aria-hidden="true" className="h-4 w-4 shrink-0" />
+                Water
+              </dt>
+              <dd className="mt-1 text-xs text-white/80">Volume used · L</dd>
+            </div>
+          </dl>
+
+          <p className="mt-4 flex items-center gap-2 text-sm font-medium text-spark-mint">
+            Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
         </div>
       </section>

@@ -2,7 +2,6 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import CometSurface from '@/components/CometSurface';
 import WalkthroughScenes from '@/components/WalkthroughScenes';
 import { getSceneAnimation, LATER_SCENES, WALKTHROUGH_STEPS } from '@/lib/walkthrough';
 
@@ -374,10 +373,7 @@ export default function ScrollAnimation() {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
-        <CometSurface
-          className="hostel-scroll hostel-panel pointer-events-auto max-w-xs md:order-first md:max-w-sm"
-          surfaceClassName="rounded-2xl border border-spark-mint/20 bg-[#101d18]/80 p-4 text-white shadow-xl backdrop-blur-md md:p-6"
-        >
+        <div className="hostel-scroll hostel-panel pointer-events-auto max-w-xs rounded-2xl border border-spark-mint/20 bg-[#101d18]/60 p-4 text-white shadow-xl backdrop-blur-md md:order-first md:max-w-sm md:p-6">
           <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"
@@ -392,7 +388,7 @@ export default function ScrollAnimation() {
           <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
-        </CometSurface>
+        </div>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
 

@@ -1,5 +1,133 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
+const CAMPUS_READY_EVENT = 'spark-watch:campus-ready';
+const TITLE = 'Smart Campus';
+const GATHER_DURATION = 1600;
+const SCATTER_PADDING = 48;
+
+function ParticleTitle() {
+  const textRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const text = textRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext('2d');
+    const mask = document.createElement('canvas');
+    const maskContext = mask.getContext('2d', { willReadFrequently: true });
+    if (!context || !maskContext) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let animation;
+    let introStart = null;
+
+    function renderTitle() {
+      cancelAnimationFrame(animation);
+      canvas.style.visibility = 'hidden';
+      text.style.opacity = '';
+      if (motion.matches) return;
+
+      const { width, height } = text.getBoundingClientRect();
+      if (!width || !height) return;
+      const style = window.getComputedStyle(text);
+      mask.width = Math.ceil(width);
+      mask.height = Math.ceil(height);
+      maskContext.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      maskContext.textBaseline = 'alphabetic';
+      const metrics = maskContext.measureText(TITLE);
+      const glyphHeight = metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent;
+      const baseline = (height - glyphHeight) / 2 + metrics.actualBoundingBoxAscent;
+      maskContext.fillText(TITLE, 0, baseline);
+
+      const pixels = maskContext.getImageData(0, 0, mask.width, mask.height).data;
+      const step = Math.max(2, Math.round(parseFloat(style.fontSize) / 22));
+      const particles = [];
+      for (let y = 1; y < mask.height; y += step) {
+        for (let x = 1; x < mask.width; x += step) {
+          if (pixels[(y * mask.width + x) * 4 + 3] < 150) continue;
+          particles.push({
+            x: x + SCATTER_PADDING,
+            y: y + SCATTER_PADDING,
+            scatterX: (Math.random() * 2 - 1) * SCATTER_PADDING,
+            scatterY: (Math.random() * 2 - 1) * SCATTER_PADDING,
+            accent: Math.random() < 0.14,
+          });
+        }
+      }
+      if (!particles.length) return;
+
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      const canvasWidth = width + SCATTER_PADDING * 2;
+      const canvasHeight = height + SCATTER_PADDING * 2;
+      canvas.width = Math.ceil(canvasWidth * pixelRatio);
+      canvas.height = Math.ceil(canvasHeight * pixelRatio);
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      canvas.style.visibility = 'visible';
+      text.style.opacity = '0';
+
+      function draw(now) {
+        const progress = introStart === null
+          ? 1
+          : Math.min(1, (now - introStart) / GATHER_DURATION);
+        const remaining = (1 - progress) ** 3;
+        context.clearRect(0, 0, canvasWidth, canvasHeight);
+        context.globalAlpha = 0.35 + 0.65 * progress;
+
+        for (const accent of [false, true]) {
+          context.fillStyle = accent ? '#93e11a' : '#ffffff';
+          context.beginPath();
+          for (const particle of particles) {
+            if (particle.accent !== accent) continue;
+            const x = particle.x + particle.scatterX * remaining;
+            const y = particle.y + particle.scatterY * remaining;
+            const radius = step * 0.33;
+            context.moveTo(x + radius, y);
+            context.arc(x, y, radius, 0, Math.PI * 2);
+          }
+          context.fill();
+        }
+        if (progress < 1) animation = requestAnimationFrame(draw);
+      }
+
+      draw(performance.now());
+    }
+
+    function gather() {
+      introStart = performance.now();
+      renderTitle();
+    }
+
+    const observer = new ResizeObserver(renderTitle);
+    observer.observe(text);
+    motion.addEventListener('change', renderTitle);
+    window.addEventListener(CAMPUS_READY_EVENT, gather);
+
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', renderTitle);
+      window.removeEventListener(CAMPUS_READY_EVENT, gather);
+      cancelAnimationFrame(animation);
+      text.style.opacity = '';
+    };
+  }, []);
+
+  return (
+    <span className="relative inline-block whitespace-nowrap tracking-normal">
+      <span ref={textRef} className="inline-block">{TITLE}</span>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none invisible absolute max-w-none"
+        style={{ top: -SCATTER_PADDING, left: -SCATTER_PADDING }}
+      />
+    </span>
+  );
+}
+
 export default function HeroContent() {
   /** Auto-scroll through the animation as a quick "demo" */
   const handleWatchDemo = () => {
@@ -28,7 +156,7 @@ export default function HeroContent() {
           className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.08] tracking-tight anim-slide-up"
           style={{ animationDelay: '0.7s' }}
         >
-          A Smarter Campus.
+          <ParticleTitle />
         </span>
         <span
           className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold text-spark-mint leading-[1.08] tracking-tight anim-slide-up"

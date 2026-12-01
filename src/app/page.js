@@ -3,9 +3,6 @@ import Navbar from '@/components/Navbar';
 import CampusDock from '@/components/CampusDock';
 import HeroContent from '@/components/HeroContent';
 import CampusStatistics from '@/components/CampusStatistics';
-import SmartMonitoringCard from '@/components/SmartMonitoringCard';
-import CampusInfoCard from '@/components/CampusInfoCard';
-import ScrollIndicator from '@/components/ScrollIndicator';
 
 const TOTAL_SCROLL_HEIGHT = 10164;
 
@@ -37,18 +34,19 @@ export default function Home() {
 
       {/* Subtle gradient overlay for hero text readability */}
       <div className="fixed inset-0 z-[1] pointer-events-none hero-fade">
-        <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-black/10" />
         <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-black/30 to-transparent" />
       </div>
 
       {/* UI Overlay Components */}
       <Navbar />
       <CampusDock />
-      <HeroContent />
-      <CampusStatistics />
-      <SmartMonitoringCard />
-      <CampusInfoCard />
-      <ScrollIndicator />
+      <div className="hero-fade pointer-events-none fixed inset-x-0 bottom-20 top-16 z-20 flex items-end px-5 sm:px-8 md:bottom-8 md:pl-28 lg:pr-12 xl:px-36">
+        <div className="mx-auto grid max-h-full w-full max-w-7xl items-end gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_21rem]">
+          <HeroContent />
+          <CampusStatistics />
+        </div>
+      </div>
     </main>
   );
 }

@@ -46,14 +46,7 @@ const CARD_DELAY = 4000;
 
 function HostelCardStack() {
   const reducedMotion = useReducedMotion();
-  const cardX = useSpring(0, { stiffness: 200, damping: 26 });
-  const cardY = useSpring(0, { stiffness: 200, damping: 26 });
-  const glowVisible = useSpring(0, { stiffness: 200, damping: 26 });
-  const cardRotateX = useTransform(cardY, (value) => -value * 8);
-  const cardRotateY = useTransform(cardX, (value) => value * 10);
-  const glowX = useTransform(cardX, [-1, 1], [0, 100]);
-  const glowY = useTransform(cardY, [-1, 1], [0, 100]);
-  const cardGlow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.2), transparent 65%)`; {
+  {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -157,6 +150,15 @@ function HostelCardStack() {
 }
 
 export default function ScrollAnimation() {
+  const cardX = useSpring(0, { stiffness: 200, damping: 26 });
+  const cardY = useSpring(0, { stiffness: 200, damping: 26 });
+  const glowVisible = useSpring(0, { stiffness: 200, damping: 26 });
+  const cardRotateX = useTransform(cardY, (value) => -value * 8);
+  const cardRotateY = useTransform(cardX, (value) => value * 10);
+  const glowX = useTransform(cardX, [-1, 1], [0, 100]);
+  const glowY = useTransform(cardY, [-1, 1], [0, 100]);
+  const cardGlow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.2), transparent 65%)`;
+
   const canvasRef = useRef(null);
   const hostelExteriorRef = useRef(null);
   const stateRef = useRef({

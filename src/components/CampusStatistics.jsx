@@ -49,6 +49,7 @@ export default function CampusStatistics() {
           return (
             <div
               key={stat.id}
+              data-spark-pointer={stat.id === 'energy' ? '' : undefined}
               className={`${stat.cardBg} backdrop-blur-xl rounded-2xl border ${stat.borderColor} p-3.5 sm:p-4 min-w-[100px] sm:min-w-[120px] shadow-xl shadow-black/20 anim-slide-up`}
               style={{
                 animationDelay: `${1.5 + index * 0.12}s`,

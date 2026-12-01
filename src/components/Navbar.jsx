@@ -9,9 +9,9 @@ const OPENING_SCENE_END = 800;
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'Analytics', href: '#overview' },
+  { label: 'Analytics', href: '#live-monitoring' },
   { label: 'Buildings', href: '#facilities' },
-  { label: 'About', href: '#about' },
+  { label: 'Savings', href: '#savings' },
   { label: 'Contact', href: '#contact' },
 ];
 

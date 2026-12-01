@@ -1,7 +1,9 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { motion, useMotionTemplate, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import WalkthroughScenes from '@/components/WalkthroughScenes';
+import { getSceneAnimation, LATER_SCENES, WALKTHROUGH_STEPS } from '@/lib/walkthrough';
 
 /* ─── Frame manifest ─────────────────────────── */
 const FRAMES = [];
@@ -45,6 +47,7 @@ const CARD_DEPTH = 175;
 const CARD_DELAY = 4000;
 
 function HostelCardStack() {
+  const reducedMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -147,6 +150,7 @@ function HostelCardStack() {
 }
 
 export default function ScrollAnimation() {
+  const reducedMotion = useReducedMotion();
   const cardX = useSpring(0, { stiffness: 200, damping: 26 });
   const cardY = useSpring(0, { stiffness: 200, damping: 26 });
   const glowVisible = useSpring(0, { stiffness: 200, damping: 26 });
@@ -158,6 +162,7 @@ export default function ScrollAnimation() {
 
   const canvasRef = useRef(null);
   const hostelExteriorRef = useRef(null);
+  const laterScenesRef = useRef(null);
   const stateRef = useRef({
     images: new Array(TOTAL_FRAMES).fill(null),
     currentFrame: 0,
@@ -187,25 +192,29 @@ export default function ScrollAnimation() {
     const state = stateRef.current;
 
     /* ── Draw a single frame (cover-fit) ── */
-    let lastHostelFrame = -1;
+    let lastSceneStep = -1;
+    let activeScenePanel;
+    let lastPaintedImage;
 
-    function drawFrame(index) {
+    function drawFrame(step) {
+      const index = Math.min(step, TOTAL_FRAMES - 1);
       const img = state.images[index];
       if (!img || !ctx) return;
 
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const iw = img.naturalWidth;
-      const ih = img.naturalHeight;
+      if (img !== lastPaintedImage) {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        const width = img.naturalWidth * scale;
+        const height = img.naturalHeight * scale;
 
-      const scale = Math.max(cw / iw, ch / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (cw - dw) / 2;
-      const dy = (ch - dh) / 2;
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(img, (cw - width) / 2, (ch - height) / 2, width, height);
+        lastPaintedImage = img;
+      }
 
-      ctx.clearRect(0, 0, cw, ch);
-      ctx.drawImage(img, dx, dy, dw, dh);
+      if (step === lastSceneStep) return;
+      lastSceneStep = step;
 
       const showCards = index > HOSTEL_EXTERIOR_START && index < HOSTEL_EXTERIOR_END;
       if (showCards !== state.showHostelCards) {
@@ -214,12 +223,25 @@ export default function ScrollAnimation() {
       }
 
       const overlay = hostelExteriorRef.current;
-      if (overlay && index !== lastHostelFrame) {
-        lastHostelFrame = index;
+      if (overlay) {
         const { entryOffset, exitOffset } = getHostelSceneProgress(index);
         overlay.style.setProperty('--hostel-entry', String(entryOffset));
         overlay.style.setProperty('--hostel-exit', String(exitOffset));
         overlay.style.visibility = showCards ? 'visible' : 'hidden';
+      }
+
+      const sceneIndex = LATER_SCENES.findIndex(({ start, end }) =>
+        step > start && (end === undefined || step < end),
+      );
+      const scenePanel = laterScenesRef.current?.children[sceneIndex];
+      if (activeScenePanel && activeScenePanel !== scenePanel) activeScenePanel.hidden = true;
+      activeScenePanel = scenePanel;
+
+      if (scenePanel) {
+        const { enter, exit } = getSceneAnimation(step, LATER_SCENES[sceneIndex]);
+        scenePanel.style.setProperty('--scene-enter', String(enter));
+        scenePanel.style.setProperty('--scene-exit', String(exit));
+        scenePanel.hidden = false;
       }
     }
 
@@ -240,7 +262,9 @@ export default function ScrollAnimation() {
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      lastPaintedImage = undefined;
       drawFrame(Math.round(state.currentFrame));
+      onScroll();
     }
 
     /* ── Scroll handler: maps scroll position → frame index
@@ -252,8 +276,8 @@ export default function ScrollAnimation() {
         ? Math.max(0, Math.min(1, scrollTop / maxScroll))
         : 0;
       state.targetFrame = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.floor(fraction * TOTAL_FRAMES),
+        WALKTHROUGH_STEPS - 1,
+        Math.floor(fraction * WALKTHROUGH_STEPS),
       );
 
       // Drive the hero overlay fade via a CSS custom property
@@ -395,6 +419,8 @@ export default function ScrollAnimation() {
         </motion.div>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
+
+      <WalkthroughScenes ref={laterScenesRef} />
 
       {/* ── Canvas (fixed viewport background) ── */}
       <canvas

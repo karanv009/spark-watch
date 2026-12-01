@@ -4,28 +4,19 @@ import CampusDock from '@/components/CampusDock';
 import HeroContent from '@/components/HeroContent';
 import CampusStatistics from '@/components/CampusStatistics';
 
-const TOTAL_SCROLL_HEIGHT = 10164;
-
-const SECTION_ANCHORS = [
-  { id: 'home', top: 0 },
-  { id: 'overview', top: 1200 },
-  { id: 'live-monitoring', top: 3200 },
-  { id: 'alerts', top: 5400 },
-  { id: 'facilities', top: 7600 },
-  { id: 'about', top: 9200 },
-];
+import { SECTION_ANCHORS, WALKTHROUGH_HEIGHT, WALKTHROUGH_STEPS } from '@/lib/walkthrough';
 
 export default function Home() {
   return (
-    <main className="relative" style={{ height: `${TOTAL_SCROLL_HEIGHT}px` }}>
+    <main className="relative" style={{ height: `max(${WALKTHROUGH_HEIGHT}px, calc(100dvh + 1px))` }}>
       {/* Scroll-target section anchors aligned with animation phases */}
-      {SECTION_ANCHORS.map((section) => (
+      {SECTION_ANCHORS.map(({ id, anchor }) => (
         <div
-          key={section.id}
-          id={section.id}
+          key={id}
+          id={id}
           aria-hidden="true"
           className="absolute left-0 w-px h-px pointer-events-none"
-          style={{ top: `${section.top}px` }}
+          style={{ top: anchor ? `calc((100% - 100dvh) * ${(anchor + 0.5) / WALKTHROUGH_STEPS})` : 0 }}
         />
       ))}
 

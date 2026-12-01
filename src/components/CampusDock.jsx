@@ -6,7 +6,7 @@ import {
   IconActivityHeartbeat,
   IconBell,
   IconBuilding,
-  IconInfoCircle,
+  IconTarget,
 } from '@tabler/icons-react';
 import { FloatingDock } from '@/components/ui/floating-dock';
 
@@ -22,7 +22,7 @@ const DOCK_ITEMS = [
     icon: <IconLayoutDashboard className="h-full w-full" stroke={1.75} />,
   },
   {
-    title: 'Live Monitoring',
+    title: 'Usage charts',
     href: '#live-monitoring',
     icon: <IconActivityHeartbeat className="h-full w-full" stroke={1.75} />,
   },
@@ -37,9 +37,9 @@ const DOCK_ITEMS = [
     icon: <IconBuilding className="h-full w-full" stroke={1.75} />,
   },
   {
-    title: 'About',
-    href: '#about',
-    icon: <IconInfoCircle className="h-full w-full" stroke={1.75} />,
+    title: 'Savings',
+    href: '#savings',
+    icon: <IconTarget className="h-full w-full" stroke={1.75} />,
   },
 ];
 

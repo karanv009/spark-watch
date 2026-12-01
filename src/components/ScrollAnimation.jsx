@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
-import { motion, useMotionTemplate, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+import CometSurface from '@/components/CometSurface';
 import WalkthroughScenes from '@/components/WalkthroughScenes';
 import { getSceneAnimation, LATER_SCENES, WALKTHROUGH_STEPS } from '@/lib/walkthrough';
 
@@ -150,16 +151,6 @@ function HostelCardStack() {
 }
 
 export default function ScrollAnimation() {
-  const reducedMotion = useReducedMotion();
-  const cardX = useSpring(0, { stiffness: 200, damping: 26 });
-  const cardY = useSpring(0, { stiffness: 200, damping: 26 });
-  const glowVisible = useSpring(0, { stiffness: 200, damping: 26 });
-  const cardRotateX = useTransform(cardY, (value) => -value * 8);
-  const cardRotateY = useTransform(cardX, (value) => value * 10);
-  const glowX = useTransform(cardX, [-1, 1], [0, 100]);
-  const glowY = useTransform(cardY, [-1, 1], [0, 100]);
-  const cardGlow = useMotionTemplate`radial-gradient(circle at ${glowX}% ${glowY}%, rgba(193, 255, 216, 0.2), transparent 65%)`;
-
   const canvasRef = useRef(null);
   const hostelExteriorRef = useRef(null);
   const laterScenesRef = useRef(null);
@@ -383,24 +374,10 @@ export default function ScrollAnimation() {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
-        <motion.div
+        <CometSurface
           className="hostel-scroll hostel-panel pointer-events-auto max-w-xs md:order-first md:max-w-sm"
-          onPointerMove={(event) => {
-            if (reducedMotion || event.pointerType !== 'mouse') return;
-            const bounds = event.currentTarget.getBoundingClientRect();
-            cardX.set(clampProgress((event.clientX - bounds.left) / bounds.width) * 2 - 1);
-            cardY.set(clampProgress((event.clientY - bounds.top) / bounds.height) * 2 - 1);
-            glowVisible.set(1);
-          }}
-          onPointerLeave={() => {
-            cardX.set(0);
-            cardY.set(0);
-            glowVisible.set(0);
-          }}
-          style={{ transformPerspective: 850, rotateX: reducedMotion ? 0 : cardRotateX, rotateY: reducedMotion ? 0 : cardRotateY }}
+          surfaceClassName="rounded-2xl border border-spark-mint/20 bg-[#101d18]/80 p-4 text-white shadow-xl backdrop-blur-md md:p-6"
         >
-          <div className="relative isolate rounded-2xl border border-spark-mint/20 bg-[#101d18]/80 p-4 text-white shadow-xl backdrop-blur-md md:p-6">
-            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: cardGlow, opacity: reducedMotion ? 0 : glowVisible }} />
           <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"
@@ -415,8 +392,7 @@ export default function ScrollAnimation() {
           <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
-          </div>
-        </motion.div>
+        </CometSurface>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
 

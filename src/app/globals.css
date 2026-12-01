@@ -301,3 +301,39 @@ body {
     scale: none;
   }
 }
+
+.walkthrough-glass {
+  background: linear-gradient(145deg, rgb(var(--glass-top) / var(--glass-opacity)), rgb(var(--glass-base) / var(--glass-opacity)));
+  border-color: rgb(var(--comet-accent) / 0.3);
+}
+
+.walkthrough-accent {
+  color: rgb(var(--comet-accent));
+}
+
+.walkthrough-icon,
+.walkthrough-data {
+  border-color: rgb(var(--comet-accent) / 0.17);
+}
+
+.walkthrough-icon {
+  background: rgb(var(--comet-accent) / 0.12);
+}
+
+.walkthrough-data {
+  background: rgb(0 0 0 / 0.23);
+}
+
+.walkthrough-option[aria-pressed="true"] {
+  background: rgb(var(--comet-accent));
+  border-color: rgb(var(--comet-accent));
+  color: rgb(var(--glass-base));
+}
+
+.walkthrough-bar {
+  background: rgb(var(--comet-accent) / 0.88);
+}
+
+.walkthrough-progress {
+  accent-color: rgb(var(--comet-accent));
+}

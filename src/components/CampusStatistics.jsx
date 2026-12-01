@@ -83,7 +83,7 @@ export default function CampusStatistics() {
           <h2 id="campus-snapshot-title" className="text-sm font-semibold sm:text-base">
             Campus snapshot
           </h2>
-          <span className="text-xs text-spark-mint">Demo data</span>
+          <span className="text-xs text-spark-mint">Sample data</span>
         </div>
         <dl className="mt-2 grid grid-cols-3 gap-2 lg:mt-4 lg:grid-cols-1 lg:gap-0">
           {STATS_DATA.map(({ id, icon: Icon, value, label, iconColor }) => (

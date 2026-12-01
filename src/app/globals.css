@@ -383,3 +383,64 @@ body {
 .walkthrough-progress {
   accent-color: rgb(var(--comet-accent));
 }
+
+
+/* Layered glass surface for the homepage campus snapshot card. */
+.campus-snapshot-sheet {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(218 255 235 / 0.5);
+  border-radius: 1.1rem;
+  background: rgb(74 132 102 / 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.campus-snapshot-sheet-back {
+  inset: 1rem 1.2rem 0.9rem 0.45rem;
+  transform: rotate(-3deg);
+}
+
+.campus-snapshot-sheet-mid {
+  inset: 0.6rem 0.65rem 0.75rem 0.15rem;
+  transform: rotate(-1.4deg);
+}
+
+.campus-snapshot-surface {
+  overflow: visible;
+  border-color: rgb(222 255 236 / 0.55);
+  background: linear-gradient(145deg, rgb(19 87 63 / 0.6), rgb(7 35 29 / 0.6));
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.22), 0 18px 45px rgb(0 15 10 / 0.3);
+}
+
+.campus-snapshot-row {
+  border-color: rgb(220 255 237 / 0.24);
+  background: rgb(223 255 239 / 0.08);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
+}
+
+.campus-snapshot-value {
+  background: rgb(4 48 35 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(220 255 237 / 0.12);
+}
+
+.campus-snapshot-clip {
+  position: absolute;
+  z-index: 40;
+  width: 1.45rem;
+  height: 1.45rem;
+  color: rgb(241 255 247 / 0.9);
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+
+.campus-snapshot-clip-left {
+  top: -0.15rem;
+  left: 1.4rem;
+  transform: rotate(-36deg);
+}
+
+.campus-snapshot-clip-right {
+  top: 48%;
+  right: -0.1rem;
+  transform: rotate(42deg);
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Zap, Search, Menu, X } from 'lucide-react';
 
 const NAV_LINKS = [
@@ -79,6 +80,12 @@ export default function Navbar() {
           <button className="hidden sm:flex w-9 h-9 rounded-full bg-white/[0.04] border border-white/[0.08] items-center justify-center text-white/60 hover:text-white hover:bg-white/[0.08] transition-all duration-300">
             <Search className="w-4 h-4" />
           </button>
+          <Link
+            href="/login"
+            className="hidden md:inline-flex items-center px-4 py-2 rounded-full bg-white/[0.06] text-white/90 text-sm font-medium border border-white/10 hover:bg-white/[0.12] hover:text-white transition-all duration-300"
+          >
+            Login
+          </Link>
           <a
             href="#explore"
             className="hidden md:inline-flex items-center gap-2 px-5 py-2 rounded-full bg-spark-dark text-white text-sm font-semibold border border-spark-mint/20 hover:bg-spark-forest hover:border-spark-mint/40 transition-all duration-300 shadow-lg shadow-spark-dark/30"
@@ -129,7 +136,14 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <div className="relative z-10 pt-2 border-t border-white/10">
+          <div className="relative z-10 pt-2 border-t border-white/10 space-y-1">
+            <Link
+              href="/login"
+              onClick={() => setMobileOpen(false)}
+              className="block px-4 py-2.5 rounded-xl text-sm font-medium text-white/90 hover:bg-white/[0.08]"
+            >
+              Login
+            </Link>
             <a
               href="#explore"
               className="block px-4 py-2.5 rounded-xl text-sm font-semibold text-spark-mint"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { motion, useMotionTemplate, useReducedMotion, useSpring } from 'motion/react';
 
 const CAMPUS_READY_EVENT = 'spark-watch:campus-ready';
 const TITLE = 'Smart Campus';
@@ -128,6 +129,54 @@ function ParticleTitle() {
   );
 }
 
+function ExploreCampusButton() {
+  const reducedMotion = useReducedMotion();
+  const lightX = useSpring(100, { stiffness: 220, damping: 30 });
+  const lightY = useSpring(100, { stiffness: 220, damping: 30 });
+  const light = useMotionTemplate`radial-gradient(ellipse 55% 125% at ${lightX}% ${lightY}%, rgba(238, 255, 244, 0.98), rgba(181, 236, 203, 0.4) 45%, transparent 83%)`;
+  const sheen = useMotionTemplate`radial-gradient(ellipse 65% 150% at ${lightX}% ${lightY}%, rgba(216, 243, 223, 0.25), transparent 78%)`;
+
+  function moveLight(event) {
+    if (reducedMotion || event.pointerType === 'touch') return;
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    lightX.set((event.clientX - left) / width * 100);
+    lightY.set((event.clientY - top) / height * 100);
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({
+        top: window.innerHeight,
+        behavior: reducedMotion ? 'instant' : 'smooth',
+      })}
+      onPointerMove={moveLight}
+      onPointerLeave={() => {
+        lightX.set(100);
+        lightY.set(100);
+      }}
+      className="relative isolate flex items-center gap-2 rounded-full border border-spark-mint/30 bg-spark-dark/85 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-spark-dark/40 backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-spark-mint sm:px-7 sm:py-3"
+    >
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+        style={{ background: sheen }}
+      />
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px rounded-[inherit] p-px"
+        style={{
+          background: light,
+          mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          maskComposite: 'exclude',
+        }}
+      />
+      Explore Campus
+      <span aria-hidden="true" className="text-spark-mint">↓</span>
+    </button>
+  );
+}
+
 export default function HeroContent() {
   /** Auto-scroll through the animation as a quick "demo" */
   const handleWatchDemo = () => {
@@ -179,15 +228,7 @@ export default function HeroContent() {
         className="mt-6 sm:mt-8 flex flex-wrap gap-3 sm:gap-4 anim-slide-up"
         style={{ animationDelay: '1.3s', pointerEvents: 'auto' }}
       >
-        <button
-          onClick={() =>
-            window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })
-          }
-          className="px-6 sm:px-7 py-2.5 sm:py-3 rounded-full bg-spark-dark text-white font-semibold text-sm border border-spark-mint/30 hover:bg-spark-forest hover:border-spark-mint/50 transition-all duration-300 shadow-xl shadow-spark-dark/40 flex items-center gap-2"
-        >
-          Explore Campus
-          <span className="text-spark-mint">↓</span>
-        </button>
+        <ExploreCampusButton />
 
         <button
           onClick={handleWatchDemo}

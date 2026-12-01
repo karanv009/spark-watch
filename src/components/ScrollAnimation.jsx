@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import CometSurface from '@/components/CometSurface';
 import WalkthroughScenes from '@/components/WalkthroughScenes';
 import { getSceneAnimation, LATER_SCENES, WALKTHROUGH_STEPS } from '@/lib/walkthrough';
 
@@ -118,7 +119,7 @@ function HostelCardStack() {
                 pointerEvents: front ? 'auto' : 'none',
                 touchAction: 'pan-y',
               }}
-              className="hud-hostel-card absolute inset-0 flex flex-col overflow-hidden border bg-slate-950/60 shadow-2xl backdrop-blur-md"
+              className="absolute inset-0 flex flex-col overflow-hidden rounded-[32px] border border-spark-mint/20 bg-[#111c19]/90 shadow-2xl"
             >
               <h3 className="relative px-4 py-2 text-sm font-semibold text-spark-mint md:px-5 md:py-3">
                 {card.title}
@@ -127,7 +128,7 @@ function HostelCardStack() {
                 src={card.image}
                 alt=""
                 draggable={false}
-                className="min-h-0 w-full flex-1 object-cover opacity-60"
+                className="min-h-0 w-full flex-1 object-cover"
               />
               <p className="relative px-4 py-2 text-xs leading-snug text-white/90 md:px-5 md:py-3 md:text-sm">
                 {card.detail}
@@ -373,8 +374,17 @@ export default function ScrollAnimation() {
         className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
-        <div className="hostel-scroll hostel-panel pointer-events-auto max-w-xs rounded-2xl border border-spark-mint/20 bg-[#101d18]/60 p-4 text-white shadow-xl backdrop-blur-md md:order-first md:max-w-sm md:p-6">
-          <p className="hostel-scroll hostel-label text-sm font-medium text-spark-mint">MNNIT Allahabad</p>
+        <CometSurface
+          className="hostel-scroll hostel-panel pointer-events-auto max-w-xs md:order-first md:max-w-sm"
+          surfaceClassName="walkthrough-glass rounded-2xl border p-4 text-white shadow-xl backdrop-blur-md md:p-6"
+          style={{
+            '--glass-top': '38 38 24',
+            '--glass-base': '16 22 19',
+            '--comet-accent': '246 220 154',
+            '--glass-opacity': 0.6,
+          }}
+        >
+          <p className="hostel-scroll hostel-label walkthrough-accent text-sm font-medium">MNNIT Allahabad</p>
           <h2
             id="hostel-exterior-title"
             className="hostel-scroll hostel-title mt-1 text-2xl font-semibold tracking-tight md:text-4xl"
@@ -385,10 +395,10 @@ export default function ScrollAnimation() {
             Follow the hostel’s electricity and water supply to the meters that record usage.
           </p>
 
-          <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium text-spark-mint md:flex">
+          <p className="hostel-scroll hostel-cue mt-4 hidden items-center gap-2 text-sm font-medium walkthrough-accent md:flex">
             Scroll to go inside <span aria-hidden="true">↓</span>
           </p>
-        </div>
+        </CometSurface>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
 

@@ -29,98 +29,6 @@ function getHostelExteriorOpacity(frame) {
   ));
 }
 
-// The lobby transitions into the hallway around this canvas frame.
-const HALLWAY_START_FRAME = 400;
-const CURSOR_LINGER_MS = 2600;
-
-function useSmokeCursor(cursorRef, sceneFrameRef, loaded) {
-  useEffect(() => {
-    if (!loaded) return;
-
-    const canvas = cursorRef.current;
-    const context = canvas.getContext('2d');
-    if (!context) return;
-
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const points = [];
-    let animation = null;
-
-    function clear() {
-      if (animation !== null) cancelAnimationFrame(animation);
-      animation = null;
-      points.length = 0;
-      context.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function resize() {
-      clear();
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-
-    function render(now) {
-      animation = null;
-      if (motion.matches || sceneFrameRef.current >= HALLWAY_START_FRAME) {
-        clear();
-        return;
-      }
-
-      while (points.length && now - points[0].time >= CURSOR_LINGER_MS) {
-        points.shift();
-      }
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      for (const point of points) {
-        const age = Math.max(0, (now - point.time) / CURSOR_LINGER_MS);
-        const radius = (point.burst ? 46 : 17) + age * 22;
-        const x = point.x + point.drift * age;
-        const y = point.y - age * 15;
-        const glow = context.createRadialGradient(x, y, 0, x, y, radius);
-        glow.addColorStop(0, 'rgba(255, 255, 255, 0.54)');
-        glow.addColorStop(0.18, 'rgba(255, 255, 255, 0.29)');
-        glow.addColorStop(0.52, 'rgba(154, 154, 168, 0.15)');
-        glow.addColorStop(1, 'rgba(154, 154, 168, 0)');
-        context.globalAlpha = (1 - age) ** 2;
-        context.fillStyle = glow;
-        context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-      }
-      context.globalAlpha = 1;
-      if (points.length) animation = requestAnimationFrame(render);
-    }
-
-    function addPoint(event) {
-      if (event.pointerType !== 'mouse' || motion.matches ||
-          sceneFrameRef.current >= HALLWAY_START_FRAME) return;
-
-      const burst = event.type === 'pointerdown';
-      const previous = points[points.length - 1];
-      if (!burst && previous &&
-          Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 3) return;
-      points.push({
-        x: event.clientX,
-        y: event.clientY,
-        time: performance.now(),
-        drift: (Math.random() - 0.5) * 22,
-        burst,
-      });
-      if (points.length > 140) points.shift();
-      if (animation === null) animation = requestAnimationFrame(render);
-    }
-
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', addPoint, { passive: true });
-    window.addEventListener('pointerdown', addPoint, { passive: true });
-    motion.addEventListener('change', clear);
-    return () => {
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', addPoint);
-      window.removeEventListener('pointerdown', addPoint);
-      motion.removeEventListener('change', clear);
-      clear();
-    };
-  }, [cursorRef, sceneFrameRef, loaded]);
-}
-
 const HOSTEL_CARDS = [
   { title: 'Building overview', image: FRAMES[107], detail: 'Compare electricity and water use across buildings.' },
   { title: 'Lobby & common areas', image: FRAMES[284], detail: 'Check after-hours lighting use in shared spaces.' },
@@ -245,8 +153,6 @@ function HostelCardStack() {
 
 export default function ScrollAnimation() {
   const canvasRef = useRef(null);
-  const cursorRef = useRef(null);
-  const sceneFrameRef = useRef(0);
   const hostelExteriorRef = useRef(null);
   const stateRef = useRef({
     images: new Array(TOTAL_FRAMES).fill(null),
@@ -258,7 +164,6 @@ export default function ScrollAnimation() {
   const [progress, setProgress] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [showHostelCards, setShowHostelCards] = useState(false);
-  useSmokeCursor(cursorRef, sceneFrameRef, loaded);
 
   useEffect(() => {
     if (!loaded) return;
@@ -295,7 +200,6 @@ export default function ScrollAnimation() {
 
       ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(img, dx, dy, dw, dh);
-      sceneFrameRef.current = index;
 
       const showCards = index > HOSTEL_EXTERIOR_START && index < HOSTEL_EXTERIOR_END;
       if (showCards !== state.showHostelCards) {
@@ -461,12 +365,6 @@ export default function ScrollAnimation() {
         </div>
         {loaded && showHostelCards && <HostelCardStack />}
       </section>
-
-      <canvas
-        ref={cursorRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-40 h-full w-full"
-      />
 
       {/* ── Canvas (fixed viewport background) ── */}
       <canvas

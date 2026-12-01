@@ -5,7 +5,7 @@ import { Bell, Building2, BarChart3, ClipboardList, Droplets, ShieldCheck } from
 import CometSurface from '@/components/CometSurface';
 import { LATER_SCENES } from '@/lib/walkthrough';
 
-const optionClass = 'rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spark-mint walkthrough-option';
+const optionClass = 'rounded-full border border-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:rgb(var(--comet-accent))] walkthrough-option';
 const number = new Intl.NumberFormat('en-IN');
 
 const ROLES = {
@@ -87,12 +87,12 @@ function WaterThreshold() {
             step="any"
             value={limit}
             onChange={(event) => setLimit(event.target.value)}
-            className="w-20 rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-spark-mint"
+            className="w-20 rounded-lg border border-white/20 bg-black/40 px-2 py-1.5 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]"
           />
         </label>
       </div>
       <p aria-live="polite" className="mt-2 flex items-center gap-2 text-sm">
-        <Bell aria-hidden="true" className={`h-4 w-4 shrink-0 ${validLimit && excess > 0 ? 'walkthrough-accent' : 'text-spark-mint'}`} />
+        <Bell aria-hidden="true" className={`h-4 w-4 shrink-0 ${validLimit && excess > 0 ? 'walkthrough-accent' : 'text-white/80'}`} />
         {!validLimit ? 'Enter a limit greater than 0 L.' : excess > 0 ? `Threshold exceeded by ${number.format(excess)} L.` : 'Usage is within the daily limit.'}
       </p>
     </>
@@ -117,7 +117,7 @@ function SavingsReport() {
       <p className="mt-1 text-xs text-white/80">
         {number.format(current)} L this week · {number.format(baseline)} L baseline week
       </p>
-      <a href="#home" className="mt-3 inline-flex rounded-full border border-spark-mint/30 px-3 py-1.5 text-sm font-medium text-spark-mint hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-spark-mint">
+      <a href="#home" className="mt-3 inline-flex rounded-full border border-[rgb(var(--comet-accent)/0.3)] px-3 py-1.5 text-sm font-medium walkthrough-accent hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]">
         Back to campus ↑
       </a>
     </>
@@ -144,28 +144,28 @@ const SCENE_CONTENT = {
     detail: <RolePreview />,
   },
   readings: {
-    tint: { top: '28 43 42', base: '13 23 24', accent: '160 232 216', opacity: 0.6 }, heading: 'font-semibold',
+    tint: { top: '74 52 35', base: '36 24 17', accent: '247 220 184', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Hostel B corridor', title: 'Record meter readings', icon: ClipboardList,
     description: 'Enter readings manually, upload a CSV, or generate sample readings with a simulator.',
     side: 'left', introX: 0, introY: 34, outroX: -38, outroY: 0,
     detail: <p className="text-sm"><strong className="walkthrough-accent">124 kWh used</strong> <span className="text-white/80">· Hostel B · Wednesday</span></p>,
   },
   'live-monitoring': {
-    tint: { top: '52 37 19', base: '23 20 17', accent: '255 209 131', opacity: 0.6 }, heading: 'font-semibold',
+    tint: { top: '48 54 60', base: '22 26 30', accent: '219 229 235', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Electrical room', title: 'Compare electricity use', icon: BarChart3,
     description: 'Switch between daily, weekly and monthly views to see when Hostel B uses the most energy.',
     side: 'right', introX: 34, introY: 18, outroX: 16, outroY: -30,
     detail: <ElectricityChart />,
   },
   alerts: {
-    tint: { top: '19 45 62', base: '12 24 40', accent: '164 225 255', opacity: 0.6 }, heading: 'font-semibold',
+    tint: { top: '35 56 73', base: '17 30 45', accent: '190 219 240', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Water management room', title: 'Flag high water use', icon: Droplets,
     description: 'Change the threshold to see when a sample meter would trigger an alert.',
     side: 'left', introX: -20, introY: 24, outroX: -32, outroY: 5,
     detail: <WaterThreshold />,
   },
   savings: {
-    tint: { top: '30 56 43', base: '10 28 23', accent: '173 246 191', opacity: 0.6 }, heading: 'font-serif font-medium',
+    tint: { top: '35 56 73', base: '17 30 45', accent: '190 219 240', opacity: 0.6 }, heading: 'font-serif font-medium',
     location: 'Hostel B savings report', title: 'Track the savings goal', icon: BarChart3,
     description: 'Compare this week’s use with a baseline week to see how close the hostel is to its target.',
     side: 'left', introX: 0, introY: 30, outroX: 0, outroY: 0,

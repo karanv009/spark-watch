@@ -1,8 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Zap, Search, Menu, X } from 'lucide-react';
+
+// Match the opening scene's scroll-out range.
+const OPENING_SCENE_END = 800;
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -15,6 +18,10 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [openingScene, setOpeningScene] = useState(true);
+  const [projectOpen, setProjectOpen] = useState(false);
+  const projectRef = useRef(null);
+  const logoRef = useRef(null);
   const [activeHref, setActiveHref] = useState('#home');
   const reducedMotion = useReducedMotion();
 
@@ -30,11 +37,40 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    function handleScroll() {
+      const scrollTop = window.scrollY;
+      setScrolled(scrollTop > 50);
+      setOpeningScene(scrollTop < OPENING_SCENE_END);
+      if (scrollTop >= OPENING_SCENE_END) setProjectOpen(false);
+    }
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!projectOpen) return;
+
+    function dismissOnOutsidePress(event) {
+      if (!projectRef.current?.contains(event.target)) setProjectOpen(false);
+    }
+
+    function dismissOnEscape(event) {
+      if (event.key !== 'Escape') return;
+      setProjectOpen(false);
+      logoRef.current?.focus();
+    }
+
+    document.addEventListener('pointerdown', dismissOnOutsidePress);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOnOutsidePress);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, [projectOpen]);
+
+  const logoClass = 'flex h-9 w-9 items-center justify-center rounded-xl border border-spark-mint/30 bg-spark-dark/80 shadow-lg shadow-spark-dark/40';
+  const logoIcon = <Zap aria-hidden="true" className="h-5 w-5 text-spark-amber" />;
 
   return (
     <nav
@@ -47,10 +83,42 @@ export default function Navbar() {
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
         {/* ── Left: Logo + Brand ── */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-spark-dark/80 border border-spark-mint/30 flex items-center justify-center shadow-lg shadow-spark-dark/40">
-            <Zap className="w-5 h-5 text-spark-amber" />
-          </div>
+        <div ref={projectRef} className="relative flex shrink-0 items-center gap-3">
+          {openingScene ? (
+            <button
+              ref={logoRef}
+              type="button"
+              aria-label="About Spark Watch"
+              aria-expanded={projectOpen}
+              aria-controls="spark-watch-project"
+              onClick={() => {
+                if (window.scrollY >= OPENING_SCENE_END) return;
+                setMobileOpen(false);
+                setProjectOpen((open) => !open);
+              }}
+              className={`${logoClass} hover:bg-spark-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-spark-mint`}
+            >
+              {logoIcon}
+            </button>
+          ) : (
+            <div className={logoClass}>{logoIcon}</div>
+          )}
+          {openingScene && (
+            <section
+              id="spark-watch-project"
+              aria-labelledby="spark-watch-project-title"
+              hidden={!projectOpen}
+              className="absolute left-0 top-full z-50 mt-3 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-spark-mint/20 bg-[#101d18]/95 p-5 text-white shadow-2xl backdrop-blur-md"
+            >
+              <h2 id="spark-watch-project-title" className="text-lg font-semibold">About Spark Watch</h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/90">
+                A sustainability and energy monitoring prototype for MNNIT Allahabad.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-white/80">
+                Follow electricity and water from campus buildings to individual meters. The walkthrough uses demo data to show how usage trends and alerts can help spot waste.
+              </p>
+            </section>
+          )}
           <div className="hidden xs:block">
             <div className="text-white font-bold text-sm tracking-wide leading-tight">
               SPARK-WATCH

@@ -15,8 +15,22 @@ const TOTAL_FRAMES = FRAMES.length; // 847
 const BATCH_SIZE = 20;
 const HERO_FADE_DISTANCE = 800; // px of scroll before hero UI fully fades
 
+// Zero-based canvas frames around the straight-on view of Hostel B.
+const HOSTEL_EXTERIOR_START = 86;
+const HOSTEL_EXTERIOR_END = 165;
+const HOSTEL_EXTERIOR_FADE_FRAMES = 18;
+
+function getHostelExteriorOpacity(frame) {
+  return Math.max(0, Math.min(
+    1,
+    (frame - HOSTEL_EXTERIOR_START) / HOSTEL_EXTERIOR_FADE_FRAMES,
+    (HOSTEL_EXTERIOR_END - frame) / HOSTEL_EXTERIOR_FADE_FRAMES,
+  ));
+}
+
 export default function ScrollAnimation() {
   const canvasRef = useRef(null);
+  const hostelExteriorRef = useRef(null);
   const stateRef = useRef({
     images: new Array(TOTAL_FRAMES).fill(null),
     currentFrame: 0,
@@ -51,6 +65,13 @@ export default function ScrollAnimation() {
 
       ctx.clearRect(0, 0, cw, ch);
       ctx.drawImage(img, dx, dy, dw, dh);
+
+      const overlay = hostelExteriorRef.current;
+      if (overlay) {
+        const opacity = getHostelExteriorOpacity(index);
+        overlay.style.opacity = String(opacity);
+        overlay.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+      }
     }
 
     /* ── Smooth interpolation loop ── */
@@ -178,6 +199,29 @@ export default function ScrollAnimation() {
           </div>
         </div>
       </div>
+
+      <section
+        ref={hostelExteriorRef}
+        aria-labelledby="hostel-exterior-title"
+        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 px-5 text-white md:bottom-14 md:px-0 md:pl-28"
+        style={{ opacity: 0, visibility: 'hidden' }}
+      >
+        <div className="relative isolate max-w-xs md:max-w-md">
+          <div
+            aria-hidden="true"
+            className="absolute -inset-4 -z-10 rounded-3xl bg-black/70 blur-xl md:-inset-6"
+          />
+          <h2 id="hostel-exterior-title" className="text-3xl font-semibold tracking-tight md:text-5xl">
+            Explore Hostel B
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-white/90 md:text-lg">
+            See how this building uses electricity and water.
+          </p>
+          <p className="mt-5 flex items-center gap-2 text-sm font-medium text-spark-mint">
+            Go inside <span aria-hidden="true">↓</span>
+          </p>
+        </div>
+      </section>
 
       {/* ── Canvas (fixed viewport background) ── */}
       <canvas

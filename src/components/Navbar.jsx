@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Zap, Search, Menu, X, House, ChartNoAxesColumnIncreasing, Building2, CircleHelp, Mail, Monitor } from 'lucide-react';
+import { Zap, Search, Menu, X, House, BarChart3, Building2, CircleHelp, Mail, Monitor } from 'lucide-react';
 
 // Match the opening scene's scroll-out range.
 const OPENING_SCENE_END = 800;
@@ -69,15 +69,15 @@ export default function Navbar() {
     };
   }, [projectOpen]);
 
-  const logoClass = 'flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/10 shadow-inner shadow-white/10';
-  const logoIcon = <span className="relative grid h-7 w-7 place-items-center"><Zap aria-hidden="true" className="h-6 w-6 -translate-x-1 text-amber-300 drop-shadow-[0_0_8px_rgba(255,203,97,0.45)]" /><span aria-hidden="true" className="absolute bottom-0 right-0 h-3.5 w-3.5 -rotate-12 rounded-bl-xl rounded-tr-xl bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.55)]" /></span>;
+  const logoClass = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/45 bg-white/15 shadow-inner shadow-white/20';
+  const logoIcon = <span className="relative grid h-8 w-8 place-items-center"><Zap aria-hidden="true" className="h-7 w-7 -translate-x-1 text-amber-300 drop-shadow-[0_0_8px_rgba(255,203,97,0.45)]" /><span aria-hidden="true" className="absolute bottom-0 right-0 h-3.5 w-3.5 -rotate-12 rounded-bl-xl rounded-tr-xl bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.55)]" /></span>;
 
   return (
     <nav
       className="fixed inset-x-0 top-0 z-40 px-3 pt-3 transition-all duration-500 anim-fade-in-down sm:px-5 sm:pt-4"
       style={{ pointerEvents: 'auto' }}
     >
-      <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 rounded-full border px-4 py-2.5 shadow-[0_12px_40px_rgba(7,16,24,0.18)] backdrop-blur-xl transition-all duration-500 sm:px-7 ${scrolled ? 'border-white/30 bg-slate-950/70' : 'border-white/35 bg-slate-950/35'}`}>
+      <div className={`mx-auto flex max-w-[1360px] items-center justify-between gap-3 rounded-full border border-white/45 px-4 py-2.5 shadow-[0_12px_40px_rgba(8,18,28,0.2)] backdrop-blur-2xl transition-all duration-500 sm:px-7 ${scrolled ? 'bg-slate-950/55' : 'bg-slate-100/15'}`}>
         {/* ── Left: Logo + Brand ── */}
         <div ref={projectRef} className="relative flex shrink-0 items-center gap-3">
           {openingScene ? (
@@ -116,10 +116,10 @@ export default function Navbar() {
             </section>
           )}
           <div className="hidden xs:block">
-            <div className="text-white font-bold text-sm tracking-wide leading-tight drop-shadow-sm">
+            <div className="text-white font-bold text-base tracking-wide leading-tight drop-shadow-sm sm:text-[17px]">
               SPARK-WATCH
             </div>
-            <div className="text-white/85 text-[9px] tracking-[0.11em] uppercase leading-tight sm:text-[10px] sm:tracking-[0.15em]">
+            <div className="text-white/90 text-[9px] tracking-[0.11em] uppercase leading-tight sm:text-[10px] sm:tracking-[0.13em]">
               Smart Campus Monitoring
             </div>
           </div>
@@ -134,7 +134,7 @@ export default function Navbar() {
               href={link.href}
               aria-current={activeHref === link.href ? 'location' : undefined}
               onClick={() => setActiveHref(link.href)}
-              className={`group relative isolate flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium text-white/95 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 lg:gap-2 lg:px-3.5 lg:text-sm ${activeHref === link.href ? 'border-emerald-200/40 bg-emerald-300/20 text-white shadow-[inset_0_0_16px_rgba(110,231,183,0.18)]' : 'border-transparent hover:border-white/20 hover:bg-white/10'}`}
+              className={`group relative isolate flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold text-white transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 lg:gap-2 lg:px-3.5 lg:text-sm ${activeHref === link.href ? 'border-emerald-100/40 bg-emerald-200/25 text-white shadow-[inset_0_0_18px_rgba(110,231,183,0.22)]' : 'border-transparent hover:border-white/20 hover:bg-white/10'}`}
             >
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-full">
                 <span className="absolute inset-0 translate-y-full rounded-full bg-emerald-200/75 transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none" />
@@ -162,12 +162,12 @@ export default function Navbar() {
 
         {/* ── Right: Actions ── */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button className="hidden h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/90 transition-all duration-300 hover:bg-white/20 sm:flex">
+          <button className="hidden h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white/95 transition-all duration-300 hover:bg-white/20 sm:flex">
             <Search className="w-4 h-4" />
           </button>
           <a
             href="#live-monitoring"
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-100/25 bg-emerald-950/85 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_4px_18px_rgba(16,90,59,0.2)] transition-all duration-300 hover:border-emerald-100/50 hover:bg-emerald-900 lg:px-5 lg:text-sm"
+            className="hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-100/40 bg-emerald-950/90 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_5px_20px_rgba(16,90,59,0.3)] transition-all duration-300 hover:border-emerald-100/50 hover:bg-emerald-900 lg:px-5 lg:text-sm"
           >
             Monitor Campus
             <Monitor aria-hidden="true" className="h-4 w-4 text-emerald-100" />

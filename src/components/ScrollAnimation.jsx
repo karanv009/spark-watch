@@ -152,6 +152,7 @@ function HostelCardStack() {
 
 export default function ScrollAnimation() {
   const canvasRef = useRef(null);
+  const loginLinkRef = useRef(null);
   const hostelExteriorRef = useRef(null);
   const laterScenesRef = useRef(null);
   const stateRef = useRef({
@@ -202,6 +203,19 @@ export default function ScrollAnimation() {
         ctx.clearRect(0, 0, cw, ch);
         ctx.drawImage(img, (cw - width) / 2, (ch - height) / 2, width, height);
         lastPaintedImage = img;
+
+        // Map the illustrated button from the source frame to the cover-fit canvas.
+        const loginLink = loginLinkRef.current;
+        if (loginLink) {
+          const left = (cw - width) / 2 + width * 0.435;
+          const top = (ch - height) / 2 + height * 0.65;
+          const right = left + width * 0.215;
+          loginLink.hidden = index < 414 || index > 426 || right < 44 || left > cw - 44;
+          loginLink.style.left = Math.max(0, left) + 'px';
+          loginLink.style.top = top + 'px';
+          loginLink.style.width = Math.max(0, Math.min(cw, right) - Math.max(0, left)) + 'px';
+          loginLink.style.height = Math.max(44, height * 0.053) + 'px';
+        }
       }
 
       if (step === lastSceneStep) return;
@@ -403,6 +417,13 @@ export default function ScrollAnimation() {
       </section>
 
       <WalkthroughScenes ref={laterScenesRef} />
+      <a
+        ref={loginLinkRef}
+        hidden
+        href="/login"
+        aria-label="Open campus sign in"
+        className="fixed z-[19] rounded-xl hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      />
 
       {/* ── Canvas (fixed viewport background) ── */}
       <canvas

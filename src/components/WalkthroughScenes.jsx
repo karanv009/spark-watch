@@ -32,6 +32,9 @@ function RolePreview() {
         ))}
       </div>
       <p aria-live="polite" className="mt-3 text-sm leading-snug text-white/90">{ROLES[role]}</p>
+      <a href="/login" className={optionClass + ' mt-3 inline-flex'}>
+        Sign in <span aria-hidden="true" className="ml-1">→</span>
+      </a>
     </>
   );
 }

@@ -2,17 +2,18 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Zap, Search, Menu, X, House, BarChart3, Building2, CircleHelp, Info, Monitor } from 'lucide-react';
+import { Zap, Search, Menu, X, House, BarChart3, Building2, CircleHelp, Info, Mail, Monitor } from 'lucide-react';
 
 // Match the opening scene's scroll-out range.
 const OPENING_SCENE_END = 800;
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home', icon: House },
-  { label: 'Analytics', href: '#live-monitoring', icon: BarChart3 },
+  { label: 'Analytics', href: '/analytics', icon: BarChart3 },
   { label: 'Buildings', href: '#facilities', icon: Building2 },
   { label: 'Savings', href: '#savings', icon: CircleHelp },
   { label: 'About', href: '/about', icon: Info },
+  { label: 'Contact', href: '/contact', icon: Mail },
 ];
 
 export default function Navbar() {
@@ -116,7 +117,7 @@ export default function Navbar() {
               <a href="/about" className="mt-3 inline-block text-sm font-semibold text-emerald-200 hover:underline">Read more about Spark Watch</a>
             </section>
           )}
-          <div className="hidden xs:block">
+          <div className="hidden xl:block">
             <div className="text-white font-bold text-base tracking-wide leading-tight drop-shadow-sm sm:text-[17px]">
               SPARK-WATCH
             </div>
@@ -128,7 +129,7 @@ export default function Navbar() {
 
         <div aria-hidden="true" className="hidden h-8 w-px bg-white/35 lg:block" />
 
-        <div className="hidden items-center gap-1.5 rounded-full md:flex">
+        <div className="hidden items-center gap-1.5 rounded-full lg:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
@@ -168,7 +169,7 @@ export default function Navbar() {
           </button>
           <a
             href="#live-monitoring"
-            className="hidden md:inline-flex items-center gap-2 rounded-full border border-emerald-100/40 bg-emerald-950/90 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_5px_20px_rgba(16,90,59,0.3)] transition-all duration-300 hover:border-emerald-100/50 hover:bg-emerald-900 lg:px-5 lg:text-sm"
+            className="hidden lg:inline-flex items-center gap-2 rounded-full border border-emerald-100/40 bg-emerald-950/90 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_5px_20px_rgba(16,90,59,0.3)] transition-all duration-300 hover:border-emerald-100/50 hover:bg-emerald-900 lg:px-5 lg:text-sm"
           >
             Monitor Campus
             <Monitor aria-hidden="true" className="h-4 w-4 text-emerald-100" />
@@ -177,7 +178,7 @@ export default function Navbar() {
 
           {/* Mobile menu toggle */}
           <button
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
@@ -193,7 +194,7 @@ export default function Navbar() {
 
       {/* ── Mobile nav dropdown ── */}
       {mobileOpen && (
-        <div className="relative isolate mt-2 overflow-hidden rounded-3xl border border-white/25 bg-slate-950/85 px-4 py-4 shadow-xl backdrop-blur-2xl md:hidden">
+        <div className="relative isolate mt-2 overflow-hidden rounded-3xl border border-white/25 bg-slate-950/85 px-4 py-4 shadow-xl backdrop-blur-2xl lg:hidden">
           {/* Gradient blob layer */}
           <span
             aria-hidden="true"

@@ -355,3 +355,85 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-quick-card { transition: none; }
 }
+
+
+.admin-carousel { margin-top: 1.5rem; }
+.admin-slide-track { display: flex; align-items: center; gap: .4rem; }
+.admin-slide-track > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #41677f;
+  border-radius: 50%;
+  background: #10283a;
+}
+.admin-slide-track > button svg { width: 1rem; height: 1rem; }
+.admin-slide-cards { position: relative; flex: 1; min-width: 0; height: 8rem; overflow: hidden; }
+.admin-slide-card {
+  position: absolute;
+  top: .5rem;
+  left: 34%;
+  width: 32%;
+  height: 7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .3rem;
+  border: 1px solid #42647e;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #18394e, #101c31);
+  font-size: clamp(.7rem, 2vw, 1rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.admin-slide-card[aria-pressed="true"] {
+  border-color: #8ce8f4;
+  box-shadow: inset 0 1px #c4f9ff70, 0 0 14px #60dbed30;
+}
+.admin-slide-card svg { width: 1.35rem; height: 1.35rem; color: #8ce6f2; }
+.admin-slide-track :focus-visible, .admin-slide-dots :focus-visible { outline: 2px solid #b1f8ff; outline-offset: -3px; }
+.admin-slide-dots { display: flex; justify-content: center; gap: .3rem; }
+.admin-slide-dots button { width: 1.5rem; height: 1.5rem; }
+.admin-slide-dots button::after {
+  content: "";
+  display: block;
+  width: .4rem;
+  height: .4rem;
+  margin: auto;
+  border-radius: 999px;
+  background: #748da2;
+  transition: width .24s, background-color .24s;
+}
+.admin-slide-dots button[aria-pressed="true"]::after { width: 1.25rem; background: #84edfa; }
+.admin-slide-count { height: 1.5rem; text-align: center; color: #b9cadd; font-size: .8rem; }
+.admin-slide-count span { display: inline-block; }
+
+.admin-dashboard .admin-carousel .admin-slide-content #campus > section { grid-template-columns: minmax(0, 1fr); }
+.admin-dashboard .admin-carousel .admin-slide-content #campus > section > * { grid-column: 1; }
+.admin-dashboard .admin-carousel:not([data-slide="accounts"]) .admin-slide-content #accounts,
+.admin-carousel[data-slide="accounts"] .admin-slide-content #campus,
+.admin-carousel[data-slide="campus"] #campus > section > :not(.admin-campus-setup),
+.admin-carousel[data-slide="alerts"] #campus > section > :not(.admin-alert-slide, .admin-carousel-empty),
+.admin-dashboard .admin-carousel[data-slide="usage"] #campus > section > :is(.admin-campus-setup, .admin-alert-slide) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-carousel[data-slide="campus"] .admin-campus-setup,
+  .admin-carousel[data-slide="alerts"] .admin-alert-slide,
+  .admin-carousel[data-slide="usage"] :is(#targets, #usage, .dashboard-reading),
+  .admin-carousel[data-slide="accounts"] #accounts {
+    animation: admin-panel-in .3s ease-out both;
+  }
+  .admin-carousel[data-slide="usage"] #usage { animation-delay: 50ms; }
+  .admin-carousel[data-slide="usage"] .dashboard-reading { animation-delay: 100ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-slide-dots button::after { transition: none; }
+}
+@keyframes admin-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -10,7 +10,7 @@ function text(form, key) {
   return String(form.get(key) ?? '').trim();
 }
 
-async function create(path, data, query) {
+async function create(path, data, query, destination = '/dashboard', hash = '') {
   const token = cookies().get(SESSION_COOKIE)?.value;
   if (!token) redirect('/login');
   try {
@@ -20,7 +20,7 @@ async function create(path, data, query) {
   } catch (error) {
     return { error: error.message };
   }
-  redirect('/dashboard?' + query);
+  redirect(destination + '?' + query + hash);
 }
 
 export async function createBuilding(_state, form) {
@@ -47,13 +47,13 @@ export async function createMeter(building, _state, form) {
   }, new URLSearchParams({ building }));
 }
 
-export async function createReading(building, meter, _state, form) {
+export async function createReading(building, meter, base, _state, form) {
   const value = text(form, 'reading_value');
   return create('/readings', {
     meter_id: meter,
     reading_value: value === '' ? null : Number(value),
     recorded_at: text(form, 'recorded_at'),
-  }, new URLSearchParams({ building, meter }));
+  }, new URLSearchParams({ building, meter }), base, base === '/dashboard/admin' ? '#meter-history' : '');
 }
 
 export async function createAccount(_state, form) {

@@ -67,15 +67,15 @@ function SetupForms({ building, units }) {
 }
 
 export function ReadingHistory({ base, building, meter, readings, canWrite, pageHref }) {
-  const href = pageHref ?? (offset => url(base, building.id, meter.id, offset));
+  const href = pageHref ?? (offset => url(base, building.id, meter.id, offset) + (base === '/dashboard/admin' ? '#meter-history' : ''));
   return (
-    <section className={panel + ' dashboard-reading'}>
+    <section id="meter-history" className={panel + ' dashboard-reading'}>
       <h2 className="text-lg font-semibold"><Zap aria-hidden="true" className="dashboard-section-icon hidden" />{meter.name}</h2>
       <p className="mb-4 text-sm text-white/70">{meter.code} · {meter.unit}</p>
       {canWrite && (
         <details className="mb-4 rounded-xl border border-white/10 p-3">
           <summary className="cursor-pointer font-medium">Record a reading</summary>
-          <div className="mt-3"><WorkflowForm action={createReading.bind(null, building.id, meter.id)} label="Save reading">
+          <div className="mt-3"><WorkflowForm action={createReading.bind(null, building.id, meter.id, base === '/dashboard/admin' ? base : '/dashboard')} label="Save reading">
             <label className="grid gap-1 text-sm">Cumulative reading ({meter.unit})
               <input name="reading_value" type="number" min="0" step="any" required className={fieldStyle} />
             </label>
@@ -156,8 +156,9 @@ export default async function DashboardWorkflow({ token, role, selection }) {
           {role !== 'resident' && <CsvImport />}
         </>}
       </div>
+      {!building && isAdmin && <p className="admin-carousel-empty rounded-xl border p-5">Add a building to start monitoring campus usage.</p>}
       {building && <>
-        <UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} />
+        <div className={isAdmin ? "admin-alert-slide" : "contents"}><UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} /></div>
         <SavingsTargets token={token} role={role} building={building} units={units} meter={meter} base={base} selection={selection} />
         <UsageAnalytics token={token} role={role} building={building} meter={meter} selection={selection} />
         {meter && <ReadingHistory base={base} key={meter.id} building={building} meter={meter} readings={readings} canWrite={role !== 'resident'} />}

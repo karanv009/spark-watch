@@ -30,7 +30,7 @@ export default async function UsageAnalytics({ token, role, building, meter, sel
   return (
     <section id="usage" className="scroll-mt-6 rounded-2xl border border-emerald-100/20 bg-[#192822] p-5">
       <h2 className="text-lg font-semibold"><BarChart3 aria-hidden="true" className="dashboard-section-icon hidden" />Consumption trends</h2>
-      <form method="get" className="mt-3 flex flex-wrap items-end gap-2">
+      <form method="get" action={role === 'admin' ? '/dashboard/admin#usage' : undefined} className="mt-3 flex flex-wrap items-end gap-2">
         <input type="hidden" name="building" value={building.id} />
         {unitId && <input type="hidden" name="unit" value={unitId} />}
         {meter && <input type="hidden" name="meter" value={meter.id} />}

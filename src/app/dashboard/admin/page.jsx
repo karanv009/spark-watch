@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Building2, ClipboardList, Users } from 'lucide-react';
 import './admin-dashboard.css';
+import AdminCarousel from './AdminCarousel';
 import { campusRequest } from '@/services/campus';
 import DashboardWorkflow from '../DashboardWorkflow';
 import AdminAccounts from '../AdminAccounts';
@@ -37,21 +38,23 @@ export default async function AdminDashboard({ searchParams }) {
         <h2 id="admin-quick-title">Quick actions</h2>
         <div className="admin-quick-grid">
           {quickLinks.map(({ href, title, description, icon: Icon, tone }) => (
-            <Link key={href} href={href} className="admin-quick-card" data-tone={tone}>
+            <a key={href} href={href} className="admin-quick-card" data-tone={tone}>
               <Icon aria-hidden="true" className="admin-quick-icon" />
               <span>
                 <span className="admin-quick-title">{title}</span>
                 <span className="admin-quick-description">{description}</span>
               </span>
               <ArrowUpRight aria-hidden="true" className="admin-quick-arrow" />
-            </Link>
+            </a>
           ))}
         </div>
       </section>
-      <div id="campus" className="scroll-mt-6">
-        <DashboardWorkflow token={token} role={user.role} selection={searchParams} />
-      </div>
-      <AdminAccounts token={token} offset={searchParams.accounts} />
+      <AdminCarousel>
+        <div id="campus" className="scroll-mt-6">
+          <DashboardWorkflow token={token} role={user.role} selection={searchParams} />
+        </div>
+        <AdminAccounts token={token} offset={searchParams.accounts} />
+      </AdminCarousel>
     </DashboardFrame>
   );
 }

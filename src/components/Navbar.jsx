@@ -3,13 +3,15 @@
 import { useState, useEffect } from 'react';
 import { Zap, Search, Menu, X } from 'lucide-react';
 
+
 const NAV_LINKS = [
-  { label: 'Home', href: '#', active: true },
-  { label: 'Analytics', href: '#analytics' },
+  { label: 'Home', href: '/', active: true },
+  { label: 'Analytics', href: '/analytics' },
   { label: 'Buildings', href: '#buildings' },
-  { label: 'About', href: '#about' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
+
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);

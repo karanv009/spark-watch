@@ -22,6 +22,11 @@ const DOCK_ITEMS = [
     icon: <IconLayoutDashboard className="h-full w-full" stroke={1.75} />,
   },
   {
+  title: 'Analytics',
+  href: '/analytics',
+  icon: <IconActivityHeartbeat className="h-full w-full" stroke={1.75} />,
+},
+  {
     title: 'Live Monitoring',
     href: '#live-monitoring',
     icon: <IconActivityHeartbeat className="h-full w-full" stroke={1.75} />,

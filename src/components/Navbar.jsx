@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Zap, Search, Menu, X, House, BarChart3, Building2, CircleHelp, Mail, Monitor } from 'lucide-react';
+import { Zap, Search, Menu, X, House, BarChart3, Building2, CircleHelp, Info, Monitor } from 'lucide-react';
 
 // Match the opening scene's scroll-out range.
 const OPENING_SCENE_END = 800;
@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { label: 'Analytics', href: '#live-monitoring', icon: BarChart3 },
   { label: 'Buildings', href: '#facilities', icon: Building2 },
   { label: 'Savings', href: '#savings', icon: CircleHelp },
-  { label: 'Contact', href: '#contact', icon: Mail },
+  { label: 'About', href: '/about', icon: Info },
 ];
 
 export default function Navbar() {
@@ -113,6 +113,7 @@ export default function Navbar() {
               <p className="mt-2 text-sm leading-relaxed text-white/80">
                 Follow electricity and water from campus buildings to individual meters. The walkthrough uses sample readings to show how usage trends and alerts can help spot waste.
               </p>
+              <a href="/about" className="mt-3 inline-block text-sm font-semibold text-emerald-200 hover:underline">Read more about Spark Watch</a>
             </section>
           )}
           <div className="hidden xs:block">

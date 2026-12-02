@@ -48,6 +48,12 @@ export const userRepository = {
     }
   },
 
+  updateAssignments(id, role, assignments) {
+    return User.findOneAndUpdate({ id, role }, { $set: assignments }, {
+      returnDocument: 'after', runValidators: true,
+    }).lean();
+  },
+
   verifyPassword(plainPassword, passwordHash) {
     return bcrypt.compare(plainPassword, passwordHash);
   },

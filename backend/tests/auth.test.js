@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
+import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 
 let mongo;
 let connectDatabase;
@@ -38,8 +38,8 @@ async function loginAs(email, password) {
 
 describe('Auth, JWT, and Role-Based Access Control', () => {
   before(async () => {
-    mongo = await MongoMemoryServer.create({
-      instance: { args: ['--nounixsocket', '--setParameter', 'diagnosticDataCollectionEnabled=false'] },
+    mongo = await MongoMemoryReplSet.create({
+      replSet: { count: 1, args: ['--setParameter', 'diagnosticDataCollectionEnabled=false'] },
     });
     process.env.MONGODB_URI = mongo.getUri();
     process.env.MONGODB_DB_NAME = 'spark_watch_test';
@@ -368,4 +368,193 @@ describe('Auth, JWT, and Role-Based Access Control', () => {
       utility_type: 'water', target_consumption: 10, period_start: new Date(5), period_end: new Date(4),
     }), /period_end must be later/);
   });
+
+  it('records cumulative meter usage with role scope and serializes concurrent writes', async () => {
+    const admin = await loginAs('admin@sparkwatch.demo', 'password123');
+    const adminHeaders = { Authorization: `Bearer ${admin.body.access_token}` };
+    const post = (path, body, headers = adminHeaders) => request(path, {
+      method: 'POST', headers, body: JSON.stringify(body),
+    });
+    const building = await post('/api/v1/buildings', { name: 'Meter Lab', code: 'METER-LAB' });
+    assert.equal(building.status, 201);
+    const building_id = building.body.id;
+    const unit = await post(`/api/v1/buildings/${building_id}/units`, { name: 'Lab 1', unit_type: 'other' });
+    assert.equal(unit.status, 201);
+    const unit_id = unit.body.id;
+    const meterData = { building_id, unit_id, code: 'METER-LAB-WATER', name: 'Lab water', utility_type: 'water' };
+    const meter = await post('/api/v1/meters', meterData);
+    assert.equal(meter.status, 201);
+    assert.equal(meter.body.unit, 'm3');
+    assert.equal((await post('/api/v1/meters', meterData)).body.error.code, 'DUPLICATE_CODE');
+    const unassigned = await post('/api/v1/meters', { ...meterData, unit_id: null, code: 'WATER-MAIN' });
+    assert.equal(unassigned.status, 201);
+    const meter_id = meter.body.id;
+
+    await userRepository.create({
+      name: 'Assigned Manager', email: 'scope-mgr@sparkwatch.demo', password: 'scope-test-password',
+      role: 'manager', building_ids: [building_id],
+    });
+    await userRepository.create({
+      name: 'Assigned Resident', email: 'scope-res@sparkwatch.demo', password: 'scope-test-password',
+      role: 'resident', unit_ids: [unit_id],
+    });
+    const manager = await loginAs('scope-mgr@sparkwatch.demo', 'scope-test-password');
+    const resident = await loginAs('scope-res@sparkwatch.demo', 'scope-test-password');
+    const managerHeaders = { Authorization: `Bearer ${manager.body.access_token}` };
+    const residentHeaders = { Authorization: `Bearer ${resident.body.access_token}` };
+    const add = (day, reading_value, headers = managerHeaders) => post('/api/v1/readings', {
+      meter_id, reading_value, recorded_at: `2026-12-0${day}T09:00:00Z`,
+    }, headers);
+
+    const first = await add(1, 100);
+    assert.equal(first.status, 201);
+    assert.equal(first.body.consumption_since_previous, null);
+    assert.equal((await add(1, 110)).body.error.code, 'DUPLICATE_READING');
+    assert.equal((await add(2, 99)).body.error.code, 'READING_BELOW_PREVIOUS');
+    assert.equal((await add(2, 110, residentHeaders)).status, 403);
+    const submitted = await Promise.all([add(2, 120), add(3, 150)]);
+    assert.equal(submitted[1].status, 201);
+    assert.ok([201, 422].includes(submitted[0].status));
+    const history = await request('/api/v1/readings?meter_id=' + meter_id, { headers: residentHeaders });
+    assert.equal(history.status, 200);
+    assert.equal(history.body.items.reduce((sum, reading) => sum + (reading.consumption_since_previous ?? 0), 0), 50);
+    const visible = await request('/api/v1/meters', { headers: residentHeaders });
+    assert.deepEqual(visible.body.items.map(item => item.id), [meter_id]);
+    const analytics = '/api/v1/analytics/consumption?from=2026-12-02T00:00:00Z&to=2026-12-04T00:00:00Z&group_by=week';
+    const scoped = await request(analytics + '&meter_id=' + meter_id, { headers: residentHeaders });
+    assert.equal(scoped.status, 200);
+    assert.equal(scoped.body.unit, 'm3');
+    assert.deepEqual(scoped.body.data, [{ period_start: '2026-11-30T00:00:00.000Z', period_end: '2026-12-07T00:00:00.000Z', consumption: 50 }]);
+    const buildingTrend = await request(analytics + '&building_id=' + building_id + '&utility_type=water', { headers: adminHeaders });
+    assert.deepEqual(buildingTrend.body.data, scoped.body.data);
+    assert.equal((await request(analytics + '&meter_id=' + unassigned.body.id, { headers: residentHeaders })).status, 404);
+    assert.equal((await request(analytics, { headers: adminHeaders })).status, 422);
+    const threshold = await post('/api/v1/thresholds', { meter_id, max_consumption: 25 });
+    assert.equal(threshold.status, 201);
+    assert.equal(threshold.body.unit, 'm3');
+    assert.equal((await post('/api/v1/thresholds', { meter_id, max_consumption: 1 }, managerHeaders)).status, 403);
+    assert.equal((await add(4, 180)).status, 201);
+    assert.equal((await add(5, 205)).status, 201);
+    const open = await request('/api/v1/alerts?status=open&building_id=' + building_id, { headers: managerHeaders });
+    assert.equal(open.status, 200);
+    assert.equal(open.body.total, 1);
+    assert.equal(open.body.items[0].observed_consumption, 30);
+    const alertPath = '/api/v1/alerts/' + open.body.items[0].id;
+    assert.equal((await post(alertPath + '/acknowledge', {}, residentHeaders)).status, 403);
+    assert.equal((await post(alertPath + '/acknowledge', {}, managerHeaders)).body.status, 'acknowledged');
+    assert.equal((await post(alertPath + '/resolve', {})).body.status, 'resolved');
+    assert.equal((await post(alertPath + '/acknowledge', {}, managerHeaders)).status, 422);
+    assert.equal((await post('/api/v1/thresholds/' + threshold.body.id + '/deactivate', {})).body.is_active, false);
+    assert.equal((await add(6, 250)).status, 201);
+    assert.equal((await request('/api/v1/alerts?status=open&building_id=' + building_id, { headers: managerHeaders })).body.total, 0);
+    const budget = { utility_type: 'water', target_consumption: 100, period_start: '2026-12-01T00:00:00Z', period_end: '2026-12-05T23:59:59Z' };
+    const unitBudget = await post('/api/v1/targets', { ...budget, scope_type: 'unit', scope_id: unit_id });
+    assert.equal(unitBudget.status, 201);
+    assert.equal(unitBudget.body.unit, 'm3');
+    const buildingBudget = await post('/api/v1/targets', { ...budget, scope_type: 'building', scope_id: building_id });
+    assert.equal(buildingBudget.status, 201);
+    const targetsPath = '/api/v1/targets?building_id=' + building_id;
+    const residentTargets = await request(targetsPath, { headers: residentHeaders });
+    assert.deepEqual(residentTargets.body.items.map(item => [item.id, item.measured_consumption]), [[unitBudget.body.id, 105]]);
+    assert.equal((await request(targetsPath, { headers: managerHeaders })).body.total, 2);
+    assert.equal((await post('/api/v1/targets', { ...budget, scope_type: 'unit', scope_id: unit_id }, residentHeaders)).status, 403);
+    const upload = async (value, headers = managerHeaders) => {
+      const body = new FormData();
+      body.set('file', new Blob([value], { type: 'text/csv' }), 'readings.csv');
+      const response = await fetch(baseUrl + '/api/v1/readings/import', { method: 'POST', headers, body });
+      return { status: response.status, body: await response.json() };
+    };
+    const csv = (first, second) => ['meter_code,reading_value,recorded_at',
+      'METER-LAB-WATER,' + first + ',2026-12-07T09:00:00Z',
+      'METER-LAB-WATER,' + second + ',2026-12-08T09:00:00Z'].join('\r\n');
+    const failed = await upload(csv(270, 260));
+    assert.equal(failed.status, 422);
+    assert.equal(failed.body.error.details[0].row, 3);
+    assert.equal(failed.body.error.details[0].field, 'reading_value');
+    assert.equal((await upload(csv(270, 300), residentHeaders)).status, 403);
+    const imported = await upload(csv(270, 300));
+    assert.equal(imported.status, 201);
+    assert.deepEqual(imported.body, { imported_count: 2, source: 'csv' });
+    const importedRows = await request('/api/v1/readings?limit=2&meter_id=' + meter_id, { headers: residentHeaders });
+    assert.deepEqual(importedRows.body.items.map(row => [row.source, row.consumption_since_previous]), [['csv', 30], ['csv', 20]]);
+    const adminSummary = await request('/api/v1/dashboard/admin', { headers: adminHeaders });
+    assert.equal(adminSummary.status, 200);
+    assert.ok(adminSummary.body.water_meters >= 2);
+    assert.equal((await request('/api/v1/dashboard/admin', { headers: residentHeaders })).status, 403);
+    assert.equal((await request('/api/v1/dashboard/resident', { headers: managerHeaders })).status, 403);
+    const { Reading } = await import('../src/models/Campus.js');
+    const recent = await Reading.create({ meter_id, reading_value: 320, consumption_since_previous: 20, unit: 'm3', recorded_at: new Date() });
+    const hidden = await Reading.create({ meter_id: unassigned.body.id, reading_value: 900, consumption_since_previous: 900, unit: 'm3', recorded_at: new Date() });
+    const summary = await request('/api/v1/dashboard/resident', { headers: residentHeaders });
+    assert.equal(summary.status, 200);
+    assert.deepEqual(summary.body.units.map(item => item.id), [unit_id]);
+    assert.equal(summary.body.water_meters, 1);
+    assert.equal(summary.body.usage.water.meters, 1);
+    assert.ok(summary.body.usage.water.current >= 20 && summary.body.usage.water.current < 900);
+    assert.ok(summary.body.recent_readings.some(row => row.id === recent.id));
+    assert.ok(summary.body.recent_readings.every(row => row.unit_id === unit_id && row.id !== hidden.id));
+    assert.equal((await request(targetsPath + '&unit_id=' + randomUUID(), { headers: residentHeaders })).status, 404);
+    assert.deepEqual((await request(targetsPath + '&unit_id=' + unit_id, { headers: residentHeaders })).body.items.map(item => item.id), [unitBudget.body.id]);
+    const alternateBuilding = await post('/api/v1/buildings', { name: 'Replacement Hall', code: 'REPLACEMENT' });
+    const newRoom = await post('/api/v1/buildings/' + alternateBuilding.body.id + '/units', { name: 'Room 201', unit_type: 'room' });
+    const update = (account, body, headers = adminHeaders) => request('/api/v1/users/' + account.body.user.id + '/assignments', {
+      method: 'PATCH', headers, body: JSON.stringify(body),
+    });
+    assert.equal((await update(resident, { unit_ids: [newRoom.body.id] }, managerHeaders)).status, 403);
+    assert.equal((await update(resident, { unit_ids: [] })).status, 422);
+    assert.equal((await update(resident, { unit_ids: [randomUUID()] })).status, 422);
+    assert.equal((await update(resident, { building_ids: [building_id] })).status, 422);
+    const moved = await update(resident, { unit_ids: [newRoom.body.id] });
+    assert.equal(moved.status, 200);
+    assert.deepEqual(moved.body.unit_ids, [newRoom.body.id]);
+    assert.equal((await request('/api/v1/readings?meter_id=' + meter_id, { headers: residentHeaders })).status, 404);
+    const newScope = await request('/api/v1/dashboard/resident', { headers: residentHeaders });
+    assert.deepEqual(newScope.body.units.map(item => item.id), [newRoom.body.id]);
+    assert.equal((await update(manager, { building_ids: [alternateBuilding.body.id] })).status, 200);
+    assert.equal((await request('/api/v1/alerts?building_id=' + building_id, { headers: managerHeaders })).status, 404);
+    const newBuildings = await request('/api/v1/buildings', { headers: managerHeaders });
+    assert.deepEqual(newBuildings.body.items.map(item => item.id), [alternateBuilding.body.id]);
+    assert.equal((await request('/api/v1/readings?meter_id=' + unassigned.body.id, {
+      headers: residentHeaders,
+    })).status, 404);
+  });
+
+
+  it('keeps issue reports private and allows only admins to move their status', async () => {
+    const { Building, Unit } = await import('../src/models/Campus.js');
+    const { env } = await import('../src/config/env.js');
+    const building = await Building.create({ community_id: env.communityId, code: 'ISSUE-HALL', name: 'Issue Hall' });
+    const first = await Unit.create({ building_id: building.id, name: 'Room 410', unit_type: 'room' });
+    const second = await Unit.create({ building_id: building.id, name: 'Room 411', unit_type: 'room' });
+    const password = 'report-test-password';
+    for (const email of ['report-one@test.demo', 'report-two@test.demo']) {
+      await userRepository.create({ name: email, email, password, role: 'resident', unit_ids: [first.id] });
+    }
+    const as = async (email, pass = password) => {
+      const result = await loginAs(email, pass);
+      return { Authorization: 'Bearer ' + result.body.access_token };
+    };
+    const resident = await as('report-one@test.demo');
+    const neighbor = await as('report-two@test.demo');
+    const admin = await as('admin@sparkwatch.demo', 'password123');
+    const issue = { unit_id: first.id, category: 'water', title: 'Leaking tap', description: 'The sink tap keeps dripping.' };
+    const send = (path, headers, body, method = 'POST') => request(path, { method, headers, body: JSON.stringify(body) });
+    assert.equal((await send('/api/v1/issues', resident, { ...issue, unit_id: second.id })).status, 404);
+    assert.equal((await send('/api/v1/issues', resident, { ...issue, title: ' ' })).status, 422);
+    const created = await send('/api/v1/issues', resident, issue);
+    assert.equal(created.status, 201);
+    assert.equal(created.body.status, 'open');
+    const statusPath = '/api/v1/issues/' + created.body.id + '/status';
+    assert.equal((await send(statusPath, resident, { status: 'resolved' }, 'PATCH')).status, 403);
+    assert.equal((await request('/api/v1/issues', { headers: neighbor })).body.total, 0);
+    const queue = await request('/api/v1/issues?status=open', { headers: admin });
+    assert.equal(queue.body.items[0].unit_name, 'Room 410');
+    assert.equal(queue.body.items[0].building_name, 'Issue Hall');
+    assert.equal((await send(statusPath, admin, { status: 'in_progress' }, 'PATCH')).body.status, 'in_progress');
+    assert.equal((await send(statusPath, admin, { status: 'resolved' }, 'PATCH')).body.status, 'resolved');
+    assert.equal((await send(statusPath, admin, { status: 'in_progress' }, 'PATCH')).status, 422);
+    const personal = await request('/api/v1/issues?status=resolved', { headers: resident });
+    assert.deepEqual(personal.body.items.map(item => item.id), [created.body.id]);
+  });
+
 });

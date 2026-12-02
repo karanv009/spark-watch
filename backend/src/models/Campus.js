@@ -53,6 +53,7 @@ const meterSchema = campusSchema({
   name: requiredText,
   utility_type: utilityType,
   unit: meterUnit,
+  reading_revision: { type: Number, default: 0, select: false },
   meter_type: { type: String, enum: ['cumulative'], default: 'cumulative', required: true },
 });
 meterSchema.pre('validate', setMeterUnit);
@@ -130,3 +131,20 @@ export const Reading = model('Reading', readingSchema);
 export const Threshold = model('Threshold', thresholdSchema);
 export const Alert = model('Alert', alertSchema);
 export const Target = model('Target', targetSchema);
+
+export const ISSUE_CATEGORIES = Object.freeze(['electricity', 'water', 'meter', 'other']);
+export const ISSUE_STATUSES = Object.freeze(['open', 'in_progress', 'resolved']);
+
+const issueReportSchema = campusSchema({
+  community_id: uuid,
+  reporter_id: uuid,
+  unit_id: uuid,
+  category: { type: String, enum: ISSUE_CATEGORIES, required: true },
+  title: { ...requiredText, maxlength: 100 },
+  description: { ...requiredText, maxlength: 1000 },
+  status: { type: String, enum: ISSUE_STATUSES, default: 'open', required: true },
+});
+issueReportSchema.index({ community_id: 1, reporter_id: 1, created_at: -1 });
+issueReportSchema.index({ community_id: 1, status: 1, created_at: -1 });
+export const IssueReport = model('IssueReport', issueReportSchema);
+

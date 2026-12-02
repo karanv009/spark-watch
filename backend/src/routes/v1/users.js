@@ -96,26 +96,7 @@ router.post('/', async (req, res, next) => {
       );
     }
 
-    const buildingIds = [...new Set(building_ids.map((id) => id.trim()))];
-    const unitIds = [...new Set(unit_ids.map((id) => id.trim()))];
-    if (buildingIds.length > 0) {
-      const count = await Building.countDocuments({ id: { $in: buildingIds }, community_id: env.communityId });
-      if (count !== buildingIds.length) {
-        throw new AppError('VALIDATION_ERROR', 'An assigned building was not found.', 422, [
-          { field: 'building_ids', message: 'Choose buildings in this community.' },
-        ]);
-      }
-    }
-    if (unitIds.length > 0) {
-      const units = await Unit.find({ id: { $in: unitIds } }, 'building_id -_id').lean();
-      const unitBuildings = [...new Set(units.map((unit) => unit.building_id))];
-      const count = await Building.countDocuments({ id: { $in: unitBuildings }, community_id: env.communityId });
-      if (units.length !== unitIds.length || count !== unitBuildings.length) {
-        throw new AppError('VALIDATION_ERROR', 'An assigned unit was not found.', 422, [
-          { field: 'unit_ids', message: 'Choose units in this community.' },
-        ]);
-      }
-    }
+    const { buildingIds, unitIds } = await validateAssignments(building_ids, unit_ids);
 
     const created = await userRepository.create({
       name,
@@ -131,5 +112,70 @@ router.post('/', async (req, res, next) => {
     return next(err);
   }
 });
+
+async function validateAssignments(building_ids, unit_ids) {
+  const buildingIds = [...new Set(building_ids.map((id) => id.trim()))];
+  const unitIds = [...new Set(unit_ids.map((id) => id.trim()))];
+  if (buildingIds.length > 0) {
+    const count = await Building.countDocuments({ id: { $in: buildingIds }, community_id: env.communityId });
+    if (count !== buildingIds.length) {
+      throw new AppError('VALIDATION_ERROR', 'An assigned building was not found.', 422, [
+        { field: 'building_ids', message: 'Choose buildings in this community.' },
+      ]);
+    }
+  }
+  if (unitIds.length > 0) {
+    const units = await Unit.find({ id: { $in: unitIds } }, 'building_id -_id').lean();
+    const unitBuildings = [...new Set(units.map((unit) => unit.building_id))];
+    const count = await Building.countDocuments({ id: { $in: unitBuildings }, community_id: env.communityId });
+    if (units.length !== unitIds.length || count !== unitBuildings.length) {
+      throw new AppError('VALIDATION_ERROR', 'An assigned unit was not found.', 422, [
+        { field: 'unit_ids', message: 'Choose units in this community.' },
+      ]);
+    }
+  }
+
+  return { buildingIds, unitIds };
+}
+
+
+router.patch('/:id/assignments', async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!UUID_PATTERN.test(id)) throw assignmentError('id', 'Use a valid account ID.');
+    const existing = await userRepository.findById(id);
+    if (!existing) throw missingAccount();
+    const field = existing.role === 'manager' ? 'building_ids' : existing.role === 'resident' ? 'unit_ids' : null;
+    if (!field) throw assignmentError('role', 'Only manager and resident assignments can be edited.');
+    const body = req.body ?? {};
+    if (Object.keys(body).length !== 1 || !Object.hasOwn(body, field)) {
+      throw assignmentError(field, 'Provide only the assignments for this account?s role.');
+    }
+    const values = body[field];
+    if (!Array.isArray(values) || !values.length
+      || values.some(value => typeof value !== 'string' || !UUID_PATTERN.test(value.trim()))) {
+      throw assignmentError(field, 'Choose at least one valid assignment.');
+    }
+    const { buildingIds, unitIds } = await validateAssignments(
+      field === 'building_ids' ? values : [],
+      field === 'unit_ids' ? values : [],
+    );
+    const updated = await userRepository.updateAssignments(id, existing.role, {
+      building_ids: buildingIds, unit_ids: unitIds,
+    });
+    if (!updated) throw missingAccount();
+    return res.json(toPublicUser(updated));
+  } catch (error) {
+    return next(error);
+  }
+});
+
+function assignmentError(field, message) {
+  return new AppError('VALIDATION_ERROR', 'The request contains invalid data.', 422, [{ field, message }]);
+}
+
+function missingAccount() {
+  return new AppError('NOT_FOUND', 'Requested account does not exist.', 404);
+}
 
 export default router;

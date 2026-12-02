@@ -219,3 +219,139 @@
   .admin-dashboard .dashboard-stat { padding-left: .65rem; }
   .admin-dashboard .dashboard-stat-icon { position: static; display: inline-block; width: 1.3rem; height: 1.3rem; padding: .16rem; margin-right: .22rem; vertical-align: -.3rem; }
 }
+
+
+/* Desktop dashboard width and layered edges. */
+.admin-dashboard > div {
+  max-width: 88rem;
+}
+
+.admin-dashboard .dashboard-hero {
+  display: grid;
+  align-items: center;
+  min-height: clamp(10rem, 20vw, 15rem);
+  border-color: #5593be;
+  box-shadow: inset 0 1px #d6f3ff70, inset 0 0 32px #308abc42, 0 10px 35px #030a1466;
+}
+
+.admin-dashboard .dashboard-hero > div[aria-hidden]:first-child {
+  opacity: .8;
+  background-position: center 48%;
+}
+
+.admin-dashboard .dashboard-hero > div[aria-hidden]:nth-child(2) {
+  background: linear-gradient(90deg, #06182dfc, #092039f0 30%, #09355080 75%, #032c3744),
+    radial-gradient(ellipse at 83% 100%, #0ab1be5c, transparent 65%);
+}
+
+.admin-dashboard .dashboard-hero h1 {
+  font-size: clamp(1.65rem, 4vw, 3.25rem);
+  max-width: 25ch;
+}
+
+.admin-dashboard :is(.admin-overview, .dashboard-stat, .admin-campus-setup, #alerts, #targets, #usage, .dashboard-reading, #accounts) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent, #75e6f4), transparent 56%),
+    inset 0 0 24px color-mix(in srgb, var(--accent, #75e6f4), transparent 95%),
+    0 7px 22px #020a168c;
+}
+
+.admin-dashboard .dashboard-stat {
+  min-height: 6.2rem;
+}
+
+.admin-dashboard #campus > [aria-label="Campus monitoring"] {
+  margin-top: 1rem;
+}
+
+.admin-quick-links {
+  margin-top: 1.2rem;
+}
+
+.admin-quick-links h2 {
+  margin-bottom: .65rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.admin-quick-grid {
+  display: grid;
+  gap: .65rem;
+}
+
+.admin-quick-card {
+  --accent: #7ce4f1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .8rem .9rem;
+  border: 1px solid color-mix(in srgb, var(--accent), #22364c 55%);
+  border-radius: 1rem;
+  background: linear-gradient(130deg, color-mix(in srgb, var(--accent), #101e32 88%), #0c1929);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--accent), transparent 74%);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.admin-quick-card[data-tone="accounts"] { --accent: #cfadff; }
+.admin-quick-card[data-tone="issues"] { --accent: #ffc970; }
+
+.admin-quick-card:hover, .admin-quick-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--accent), transparent 48%), 0 0 16px color-mix(in srgb, var(--accent), transparent 87%);
+}
+
+.admin-quick-icon {
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: .48rem;
+  border-radius: .7rem;
+  background: color-mix(in srgb, var(--accent), transparent 87%);
+  color: var(--accent);
+}
+
+.admin-quick-title { display: block; font-size: .88rem; font-weight: 650; }
+.admin-quick-description { display: block; margin-top: .15rem; color: #b9cadd; font-size: .75rem; }
+.admin-quick-arrow { width: 1rem; height: 1rem; color: var(--accent); }
+
+@media (min-width: 700px) {
+  .admin-quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 900px) {
+  .admin-dashboard .admin-campus-setup .dashboard-building-list {
+    min-height: 8rem;
+    background: linear-gradient(90deg, #102a43 27%, #102a43e8 48%, #0c2a4770),
+      url('/phase1frame/ezgif-frame-108.jpg') right 55% / cover no-repeat;
+  }
+
+  .admin-dashboard :is(#targets, .dashboard-reading) {
+    isolation: isolate;
+    position: relative;
+  }
+
+  .admin-dashboard :is(#targets, .dashboard-reading)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto 0 0;
+    width: 32%;
+    border-radius: inherit;
+    background-image: linear-gradient(90deg, #182c3580, #102035 95%), var(--section-photo);
+    background-position: center;
+    background-size: cover;
+    mask-image: linear-gradient(90deg, #000, #0008 62%, transparent);
+    pointer-events: none;
+  }
+
+  .admin-dashboard #targets {
+    --section-photo: url('/phase1frame/ezgif-frame-108.jpg');
+  }
+
+  .admin-dashboard .dashboard-reading {
+    --section-photo: url('/phase2frame/ezgif-frame-268.jpg');
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-quick-card { transition: none; }
+}

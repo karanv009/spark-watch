@@ -135,7 +135,7 @@ export default async function DashboardWorkflow({ token, role, selection }) {
       <div className={isAdmin ? 'admin-campus-setup' : 'contents'}>
         {isAdmin && <AddBuilding />}
         {!building ? <p className="text-white/70">No buildings available.{isAdmin && ' Add a building to get started.'}</p> : <>
-          <div className={panel}>
+          <div className={panel + ' dashboard-building-list'}>
             <h2 className="mb-3 text-lg font-semibold"><Building2 aria-hidden="true" className="dashboard-section-icon hidden" />Buildings</h2>
             <nav aria-label="Buildings" className="flex flex-wrap gap-2">
               {buildings.map(item => <Link key={item.id} aria-current={item.id === building.id ? 'page' : undefined}

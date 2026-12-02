@@ -224,7 +224,7 @@ const SCENE_CONTENT = {
     ),
   },
   roles: {
-    tint: { top: '41 29 49', base: '18 22 35', accent: '224 198 255', opacity: 0.6 }, heading: 'font-semibold',
+    tint: { top: '77 53 33', base: '38 25 17', accent: '248 223 184', opacity: 0.6 }, heading: 'font-semibold',
     location: 'Reception desk', title: 'Preview your role', icon: ShieldCheck,
     description: 'Select a role to see what it can do in the monitoring platform.',
     side: 'right', introX: 32, introY: 0, outroX: 24, outroY: -10,
@@ -298,10 +298,11 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
         {LATER_SCENES.map(({ id }) => {
           const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
           const isElectricity = id === 'live-monitoring';
+          const receptionPlacement = id === 'roles' ? ' lg:relative lg:left-2 lg:skew-x-[-6deg] lg:skew-y-[3deg]' : '';
           return (
             <div key={id} hidden>
               <CometSurface
-                className={`walkthrough-scene pointer-events-auto w-full max-w-sm ${side === 'right' ? 'md:ml-auto' : ''}`}
+                className={`walkthrough-scene pointer-events-auto w-full max-w-sm ${side === 'right' ? 'md:ml-auto' : ''}${receptionPlacement}`}
                 surfaceClassName="walkthrough-glass rounded-2xl border shadow-2xl backdrop-blur-md sm:rounded-3xl"
                 style={{
                   '--intro-x': `${introX}px`, '--intro-y': `${introY}px`,

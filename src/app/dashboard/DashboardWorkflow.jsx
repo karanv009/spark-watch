@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Building2, Gauge, Zap } from 'lucide-react';
 import UsageAnalytics from './UsageAnalytics';
 import UsageAlerts from './UsageAlerts';
 import CsvImport from './CsvImport';
@@ -66,15 +67,15 @@ function SetupForms({ building, units }) {
 }
 
 export function ReadingHistory({ base, building, meter, readings, canWrite, pageHref }) {
-  const href = pageHref ?? (offset => url(base, building.id, meter.id, offset));
+  const href = pageHref ?? (offset => url(base, building.id, meter.id, offset) + (base === '/dashboard/admin' ? '#meter-history' : ''));
   return (
-    <section className={panel}>
-      <h2 className="text-lg font-semibold">{meter.name}</h2>
+    <section id="meter-history" className={panel + ' dashboard-reading'}>
+      <h2 className="text-lg font-semibold"><Zap aria-hidden="true" className="dashboard-section-icon hidden" />{meter.name}</h2>
       <p className="mb-4 text-sm text-white/70">{meter.code} · {meter.unit}</p>
       {canWrite && (
         <details className="mb-4 rounded-xl border border-white/10 p-3">
           <summary className="cursor-pointer font-medium">Record a reading</summary>
-          <div className="mt-3"><WorkflowForm action={createReading.bind(null, building.id, meter.id)} label="Save reading">
+          <div className="mt-3"><WorkflowForm action={createReading.bind(null, building.id, meter.id, base === '/dashboard/admin' ? base : '/dashboard')} label="Save reading">
             <label className="grid gap-1 text-sm">Cumulative reading ({meter.unit})
               <input name="reading_value" type="number" min="0" step="any" required className={fieldStyle} />
             </label>
@@ -131,28 +132,33 @@ export default async function DashboardWorkflow({ token, role, selection }) {
 
   return (
     <section aria-label="Campus monitoring" className="mt-6 grid gap-4">
-      {isAdmin && <AddBuilding />}
-      {!building ? <p className="text-white/70">No buildings available.{isAdmin && ' Add a building to get started.'}</p> : <>
-        <div className={panel}>
-          <h2 className="mb-3 text-lg font-semibold">Buildings</h2>
-          <nav aria-label="Buildings" className="flex flex-wrap gap-2">
-            {buildings.map(item => <Link key={item.id} aria-current={item.id === building.id ? 'page' : undefined}
-              className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === building.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-              href={url(base, item.id)}>{item.name}</Link>)}
-          </nav>
-          {units.length > 0 && <p className="mt-3 text-sm text-white/70">Units: {units.map(unit => unit.name).join(', ')}</p>}
-        </div>
-        {isAdmin && <SetupForms key={building.id} building={building} units={units} />}
-        <section className={panel}>
-          <h2 className="mb-3 text-lg font-semibold">Meters</h2>
-          {meter ? <nav aria-label="Meters" className="flex flex-wrap gap-2">
-            {meters.map(item => <Link key={item.id} aria-current={item.id === meter.id ? 'page' : undefined}
-              className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === meter.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-              href={url(base, building.id, item.id)}>{item.name} · {item.unit}</Link>)}
-          </nav> : <p className="text-sm text-white/70">No meters available for this building.</p>}
-        </section>
-        {role !== 'resident' && <CsvImport />}
-        <UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} />
+      <div className={isAdmin ? 'admin-campus-setup' : 'contents'}>
+        {isAdmin && <AddBuilding />}
+        {!building ? <p className="text-white/70">No buildings available.{isAdmin && ' Add a building to get started.'}</p> : <>
+          <div className={panel + ' dashboard-building-list'}>
+            <h2 className="mb-3 text-lg font-semibold"><Building2 aria-hidden="true" className="dashboard-section-icon hidden" />Buildings</h2>
+            <nav aria-label="Buildings" className="flex flex-wrap gap-2">
+              {buildings.map(item => <Link key={item.id} aria-current={item.id === building.id ? 'page' : undefined}
+                className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === building.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
+                href={url(base, item.id)}>{item.name}</Link>)}
+            </nav>
+            {units.length > 0 && <p className="mt-3 text-sm text-white/70">Units: {units.map(unit => unit.name).join(', ')}</p>}
+          </div>
+          {isAdmin && <SetupForms key={building.id} building={building} units={units} />}
+          <section className={panel}>
+            <h2 className="mb-3 text-lg font-semibold"><Gauge aria-hidden="true" className="dashboard-section-icon hidden" />Meters</h2>
+            {meter ? <nav aria-label="Meters" className="flex flex-wrap gap-2">
+              {meters.map(item => <Link key={item.id} aria-current={item.id === meter.id ? 'page' : undefined}
+                className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === meter.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
+                href={url(base, building.id, item.id)}>{item.name} · {item.unit}</Link>)}
+            </nav> : <p className="text-sm text-white/70">No meters available for this building.</p>}
+          </section>
+          {role !== 'resident' && <CsvImport />}
+        </>}
+      </div>
+      {!building && isAdmin && <p className="admin-carousel-empty rounded-xl border p-5">Add a building to start monitoring campus usage.</p>}
+      {building && <>
+        <div className={isAdmin ? "admin-alert-slide" : "contents"}><UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} /></div>
         <SavingsTargets token={token} role={role} building={building} units={units} meter={meter} base={base} selection={selection} />
         <UsageAnalytics token={token} role={role} building={building} meter={meter} selection={selection} />
         {meter && <ReadingHistory base={base} key={meter.id} building={building} meter={meter} readings={readings} canWrite={role !== 'resident'} />}

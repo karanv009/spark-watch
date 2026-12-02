@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react';
 import Link from 'next/link';
 import { campusOptions, campusRequest } from '@/services/campus';
 import AdminAccountForm from './AdminAccountForm';
@@ -49,7 +50,7 @@ export default async function AdminAccounts({ token, offset }) {
   const buildingChoices = buildings.map(item => ({ id: item.id, label: item.name }));
   return (
     <section id="accounts" className="mt-6 scroll-mt-6 rounded-2xl border border-emerald-100/20 bg-[#182e24] p-5">
-      <h2 className="text-xl font-semibold">Manage accounts</h2>
+      <h2 className="text-xl font-semibold"><Users aria-hidden="true" className="dashboard-section-icon hidden" />Manage accounts</h2>
       <details className="my-4 rounded-xl border border-emerald-100/15 p-4">
         <summary className="cursor-pointer font-semibold">New account</summary>
         <div className="mt-4"><AdminAccountForm buildings={buildingChoices} units={units} /></div>

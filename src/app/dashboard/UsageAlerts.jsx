@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+import { Bell } from 'lucide-react';
+import Link from 'next/link';
 import { campusRequest } from '@/services/campus';
 import { WorkflowForm } from './WorkflowForm';
 import { addThreshold, deactivateThreshold, updateAlert } from './workflow-actions';
@@ -29,7 +30,7 @@ export default async function UsageAlerts({ token, role, building, meters, meter
 
   return (
     <section id="alerts" className="scroll-mt-6 rounded-2xl border border-emerald-100/20 bg-[#192822] p-5">
-      <h2 className="text-lg font-semibold">Usage limits and alerts</h2>
+      <h2 className="text-lg font-semibold"><Bell aria-hidden="true" className="dashboard-section-icon hidden" />Usage limits and alerts</h2>
       {meter && <section className="mt-4 border-b border-white/10 pb-4" aria-label="Meter limits">
         <h3 className="text-sm font-semibold text-emerald-100">{meter.name} limits</h3>
         <ul className="mt-2 space-y-2">

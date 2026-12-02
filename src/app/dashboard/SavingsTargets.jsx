@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+import { Target } from 'lucide-react';
+import Link from 'next/link';
 import { campusRequest } from '@/services/campus';
 import { WorkflowForm } from './WorkflowForm';
 import { createTarget } from './workflow-actions';
@@ -22,7 +23,7 @@ export default async function SavingsTargets({ token, role, building, units, met
 
   return (
     <section id="targets" className="scroll-mt-6 rounded-2xl border border-emerald-100/20 bg-[#192822] p-5">
-      <h2 className="text-lg font-semibold">Savings targets</h2>
+      <h2 className="text-lg font-semibold"><Target aria-hidden="true" className="dashboard-section-icon hidden" />Savings targets</h2>
       {role === 'admin' && <details className="mt-3 rounded-xl border border-white/10 p-3">
         <summary className="cursor-pointer text-sm font-semibold">Add a target</summary>
         <div className="mt-3"><WorkflowForm action={createTarget.bind(null, building.id, meter?.id)} label="Save target">

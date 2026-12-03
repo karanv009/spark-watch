@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Github, Heart, House, Layers, Leaf, Users, Zap } from 'lucide-react';
+import styles from './CampusFooter.module.css';
 
 const repository = 'https://github.com/karanv009/spark-watch';
 const groups = [
@@ -16,14 +17,26 @@ const groups = [
 
 const lift = 'motion-safe:transition motion-safe:duration-300 motion-safe:hover:-translate-y-1 hover:border-cyan-300/80 hover:shadow-[0_0_26px_#22d3ee40] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-200';
 
+function FooterStars() {
+  return (
+    <div aria-hidden="true" className={styles.starfield}>
+      <span className={styles.smallStars} />
+      <span className={styles.mediumStars} />
+      <span className={styles.largeStars} />
+    </div>
+  );
+}
+
 export default function CampusFooter() {
   return (
     <footer id="campus-footer" className="relative isolate z-30 overflow-hidden bg-[#031525] px-4 py-14 text-slate-100 sm:px-8 lg:py-24">
       <div aria-hidden="true" className="pointer-events-none absolute -left-[15%] -top-56 -z-10 h-80 w-[108%] -rotate-6 rounded-[48%] border-b border-cyan-400/65 bg-gradient-to-t from-[#07577d] to-[#041725] shadow-[0_4px_45px_#0ea5e94a]" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-64 -right-[10%] -z-10 h-80 w-[90%] rotate-6 rounded-[48%] border-t border-cyan-400/65 bg-gradient-to-b from-[#07577d] to-[#041725] shadow-[0_-4px_40px_#0ea5e945]" />
+      <FooterStars />
 
-      <div className="mx-auto max-w-[108rem] rounded-[2rem] bg-gradient-to-br from-cyan-300 via-[#215685] to-cyan-400 p-px shadow-[0_0_45px_#0891b229]">
-        <div className="rounded-[inherit] bg-[#041522] p-5 sm:p-8 xl:p-10">
+      <div className="relative mx-auto max-w-[108rem] rounded-[2rem] bg-gradient-to-br from-cyan-300 via-[#215685] to-cyan-400 p-px shadow-[0_0_45px_#0891b229]">
+        <div className="relative isolate rounded-[inherit] bg-[#041522] p-5 sm:p-8 xl:p-10">
+          <FooterStars />
           <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,.8fr))_minmax(0,1.35fr)]">
             <div className="sm:col-span-2 lg:col-span-3 xl:col-span-1 xl:border-r xl:border-cyan-100/20 xl:pr-5">
               <Link href="/#home" className="group inline-flex items-center gap-3 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-200">

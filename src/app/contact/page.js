@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Bell, Building2, ChartNoAxesColumn, ClipboardList, Github, House, Leaf, Send, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, Building2, BarChart3, ClipboardList, Github, House, Leaf, Send, ShieldCheck, Zap } from 'lucide-react';
 
 export const metadata = {
   title: 'Contact & support | Spark Watch',
@@ -9,7 +9,7 @@ export const metadata = {
 const repository = 'https://github.com/karanv009/spark-watch';
 const navigation = [
   ['Home', '/', House],
-  ['Analytics', '/analytics', ChartNoAxesColumn],
+  ['Analytics', '/analytics', BarChart3],
   ['Buildings', '/#facilities', Building2],
   ['Alerts', '/#alerts', Bell],
   ['Reports', '/dashboard', ClipboardList],

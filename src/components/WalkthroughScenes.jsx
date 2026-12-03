@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Bell, Building2, BarChart3, CalendarDays, ClipboardList, Droplets, Expand, List, ShieldCheck, TrendingUp, X, Zap } from 'lucide-react';
+import HostelMeterDetails from '@/components/HostelMeterDetails';
 import CometSurface from '@/components/CometSurface';
 import { LATER_SCENES } from '@/lib/walkthrough';
 
@@ -155,8 +156,7 @@ function ElectricityDetails({ dialogRef, onClose, period, setPeriod }) {
   );
 }
 
-function WaterThreshold() {
-  const [limit, setLimit] = useState('800');
+function WaterThreshold({ limit, setLimit }) {
   const litresUsed = 850;
   const limitValue = Number(limit);
   const validLimit = Number.isFinite(limitValue) && limitValue > 0;
@@ -186,7 +186,7 @@ function WaterThreshold() {
   );
 }
 
-function SavingsReport() {
+function SavingsReport({ onNavigate }) {
   const baseline = 12500;
   const current = 11750;
   const target = 10;
@@ -204,7 +204,7 @@ function SavingsReport() {
       <p className="mt-1 text-xs text-white/80">
         {number.format(current)} L this week · {number.format(baseline)} L baseline week
       </p>
-      <a href="#home" className="mt-3 inline-flex rounded-full border border-[rgb(var(--comet-accent)/0.3)] px-3 py-1.5 text-sm font-medium walkthrough-accent hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]">
+      <a href="#home" onClick={onNavigate} className="mt-3 inline-flex rounded-full border border-[rgb(var(--comet-accent)/0.3)] px-3 py-1.5 text-sm font-medium walkthrough-accent hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]">
         Back to campus ↑
       </a>
     </>
@@ -248,7 +248,6 @@ const SCENE_CONTENT = {
     location: 'Water management room', title: 'Flag high water use', icon: Droplets,
     description: 'Change the threshold to see when a sample meter would trigger an alert.',
     side: 'left', introX: -20, introY: 24, outroX: -32, outroY: 5,
-    detail: <WaterThreshold />,
   },
   savings: {
     tint: { top: '35 56 73', base: '17 30 45', accent: '190 219 240', opacity: 0.6 }, heading: 'font-serif font-medium',
@@ -261,8 +260,14 @@ const SCENE_CONTENT = {
 
 const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
   const [period, setPeriod] = useState('Daily');
+  const [waterLimit, setWaterLimit] = useState('800');
+  const [resourceScene, setResourceScene] = useState('alerts');
+  const resourceDialogRef = useRef(null);
+  const resourceOpenerRef = useRef(null);
   const dialogRef = useRef(null);
-  const openerRef = useRef(null);
+  const hostelDialogRef = useRef(null);
+  const electricityOpenerRef = useRef(null);
+  const hostelOpenerRef = useRef(null);
   const previousOverflow = useRef(null);
 
   function restoreScroll() {
@@ -273,8 +278,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
 
   useEffect(() => restoreScroll, []);
 
-  function openElectricityDetails() {
-    const dialog = dialogRef.current;
+  function openDetails(dialog) {
     if (dialog.open) return;
     dialog.showModal();
     const root = document.documentElement;
@@ -282,14 +286,9 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
     root.style.overflowY = 'hidden';
   }
 
-  function handleElectricityDetailsClose() {
+  function handleDetailsClose(openerRef) {
     restoreScroll();
     openerRef.current?.focus({ preventScroll: true });
-  }
-
-  function handleElectricityCardClick(event) {
-    if (event.target.closest('button') || window.getSelection()?.toString()) return;
-    openElectricityDetails();
   }
 
   return (
@@ -298,6 +297,18 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
         {LATER_SCENES.map(({ id }) => {
           const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
           const isElectricity = id === 'live-monitoring';
+          const isFacilities = id === 'facilities';
+          const isResource = id === 'alerts' || id === 'savings';
+          const canExpand = isElectricity || isFacilities || isResource;
+          const detailsRef = isResource ? resourceDialogRef : isFacilities ? hostelDialogRef : dialogRef;
+          const openerRef = isFacilities ? hostelOpenerRef : electricityOpenerRef;
+          function showDetails() {
+            if (isResource) {
+              setResourceScene(id);
+              resourceOpenerRef.current = document.getElementById('walkthrough-' + id + '-opener');
+            }
+            openDetails(detailsRef.current);
+          }
           const receptionPlacement = id === 'roles' ? ' lg:relative lg:left-2 lg:skew-x-[-6deg] lg:skew-y-[3deg]' : '';
           return (
             <div key={id} hidden>
@@ -313,8 +324,11 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
               >
                 <section
                   aria-labelledby={`walkthrough-${id}-title`}
-                  onClick={isElectricity ? handleElectricityCardClick : undefined}
-                  className={`max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)] ${isElectricity ? 'cursor-pointer' : ''}`}
+                  onClick={canExpand ? (event) => {
+                    if (event.target.closest('button, a, input, label') || window.getSelection()?.toString()) return;
+                    showDetails();
+                  } : undefined}
+                  className={`max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)] ${canExpand ? 'cursor-pointer' : ''}`}
                 >
                   <div className="walkthrough-caption walkthrough-accent flex items-center justify-between gap-2 text-xs font-semibold tracking-wide">
                     <span className="flex items-center gap-2">
@@ -325,18 +339,20 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
                   <h2 id={`walkthrough-${id}-title`} className={`walkthrough-title mt-2.5 text-xl leading-tight tracking-tight sm:text-[1.65rem] ${heading}`}>{title}</h2>
                   <p className="walkthrough-description mt-1.5 text-sm leading-relaxed text-white/90">{description}</p>
                   <div className="walkthrough-detail walkthrough-data mt-3 rounded-xl border p-3">
-                    {isElectricity ? <ElectricityChart period={period} setPeriod={setPeriod} /> : detail}
+                    {isElectricity ? <ElectricityChart period={period} setPeriod={setPeriod} /> : id === 'alerts' ? <WaterThreshold limit={waterLimit} setLimit={setWaterLimit} /> : detail}
                   </div>
-                    {isElectricity && (
+                    {canExpand && (
                       <button
-                        ref={openerRef}
+                        ref={isResource ? undefined : openerRef}
+                        id={'walkthrough-' + id + '-opener'}
                         type="button"
                         aria-haspopup="dialog"
+                        aria-controls={isResource ? "resource-details" : isFacilities ? "hostel-meter-details" : undefined}
                         className={optionClass + ' walkthrough-detail mt-3 inline-flex items-center gap-1.5'}
-                        onClick={openElectricityDetails}
+                        onClick={showDetails}
                       >
                         <Expand aria-hidden="true" className="h-3.5 w-3.5" />
-                        View details
+                        {isFacilities ? 'View meter details' : 'View details'}
                       </button>
                     )}
                 </section>
@@ -345,9 +361,42 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
           );
         })}
       </div>
+      <dialog
+        ref={resourceDialogRef}
+        id="resource-details"
+        aria-labelledby="resource-details-title"
+        onClose={() => handleDetailsClose(resourceOpenerRef)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) resourceDialogRef.current.close();
+        }}
+        style={{ '--comet-accent': '190 219 240' }}
+        className="fixed inset-0 m-auto max-h-[85dvh] w-11/12 max-w-2xl overflow-auto overscroll-contain rounded-3xl border border-sky-200/35 bg-slate-950 text-white shadow-2xl backdrop:bg-black/65"
+      >
+        <div className="bg-gradient-to-br from-slate-800 to-slate-950 p-5 sm:p-8">
+          <header className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm text-sky-200">Hostel B · Sample data</p>
+              <h2 id="resource-details-title" className="mt-1 text-2xl font-semibold">{SCENE_CONTENT[resourceScene].title}</h2>
+            </div>
+            <button type="button" aria-label="Close details" onClick={() => resourceDialogRef.current.close()}
+              className={optionClass}>
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </header>
+          <p className="mt-3 text-sm text-white/85">{SCENE_CONTENT[resourceScene].description}</p>
+          <div className="mt-5 rounded-2xl border border-sky-200/20 bg-white/5 p-4">
+            {resourceScene === 'alerts' ? (
+              <WaterThreshold limit={waterLimit} setLimit={setWaterLimit} />
+            ) : (
+              <SavingsReport onNavigate={() => resourceDialogRef.current.close()} />
+            )}
+          </div>
+        </div>
+      </dialog>
+      <HostelMeterDetails dialogRef={hostelDialogRef} onClose={() => handleDetailsClose(hostelOpenerRef)} />
       <ElectricityDetails
         dialogRef={dialogRef}
-        onClose={handleElectricityDetailsClose}
+        onClose={() => handleDetailsClose(electricityOpenerRef)}
         period={period}
         setPeriod={setPeriod}
       />

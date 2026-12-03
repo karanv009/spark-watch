@@ -178,6 +178,7 @@ export default function ScrollAnimation() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const walkthrough = canvas.closest('main');
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
@@ -276,7 +277,7 @@ export default function ScrollAnimation() {
          and sets the --hero-fade CSS custom property ── */
     function onScroll() {
       const scrollTop = window.scrollY;
-      const maxScroll = document.body.scrollHeight - window.innerHeight;
+      const maxScroll = walkthrough.offsetHeight - window.innerHeight;
       const fraction = maxScroll > 0
         ? Math.max(0, Math.min(1, scrollTop / maxScroll))
         : 0;

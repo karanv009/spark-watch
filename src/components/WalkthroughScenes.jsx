@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowRight, CalendarDays, Target, Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
+import { TriangleAlert, SlidersHorizontal, ArrowRight, CalendarDays, Target, Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
 import ElectricityDetailsModal from '@/components/ElectricityDetailsModal';
 import HostelMeterDetails from '@/components/HostelMeterDetails';
 import CometSurface from '@/components/CometSurface';
@@ -73,8 +73,9 @@ function ElectricityChart({ period, setPeriod, expanded = false }) {
   );
 }
 
+const litresUsed = 850;
+
 function WaterThreshold({ limit, setLimit }) {
-  const litresUsed = 850;
   const limitValue = Number(limit);
   const validLimit = Number.isFinite(limitValue) && limitValue > 0;
   const excess = litresUsed - limitValue;
@@ -100,6 +101,114 @@ function WaterThreshold({ limit, setLimit }) {
         {!validLimit ? 'Enter a limit greater than 0 L.' : excess > 0 ? `Threshold exceeded by ${number.format(excess)} L.` : 'Usage is within the daily limit.'}
       </p>
     </>
+  );
+}
+
+function WaterAlertDashboard({ limit, setLimit, onClose }) {
+  const limitValue = Number(limit);
+  const validLimit = Number.isFinite(limitValue) && limitValue > 0;
+  const excess = validLimit ? Math.max(0, litresUsed - limitValue) : 0;
+  const scale = Math.max(litresUsed, validLimit ? limitValue : 0);
+  const usedPercent = litresUsed / scale * 100;
+  const limitPercent = validLimit ? limitValue / scale * 100 : 0;
+  const status = !validLimit ? 'Enter a limit greater than 0 L.'
+    : excess > 0 ? `Threshold exceeded by ${number.format(excess)} L.`
+    : 'Usage is within the daily limit.';
+  const panel = 'water-alert-panel rounded-2xl border border-white/80 bg-sky-50/85 p-4 text-[#102e48] shadow-lg sm:p-5';
+
+  return (
+    <div className="relative isolate flex min-h-full flex-col justify-between gap-4 overflow-hidden bg-gradient-to-b from-[#0b3458] via-[#94cbe9] to-[#d8effa] p-4 sm:p-7 lg:p-9">
+      <style>{`
+        @keyframes water-alert-enter {
+          from { opacity: 0; translate: 0 14px; }
+          to { opacity: 1; translate: 0 0; }
+        }
+        @keyframes water-alert-fill {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        @keyframes water-alert-ring {
+          from { stroke-dasharray: 0 100; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .water-alert-dialog[open] .water-alert-panel {
+            animation: water-alert-enter 380ms ease-out var(--water-delay, 0ms) both;
+          }
+          .water-alert-dialog[open] .water-alert-fill {
+            animation: water-alert-fill 640ms ease-out 210ms both;
+            transition: width 280ms ease;
+          }
+          .water-alert-dialog[open] .water-alert-ring {
+            animation: water-alert-ring 640ms ease-out 130ms;
+            transition: stroke-dasharray 280ms ease;
+          }
+          .water-alert-dialog[open] .water-alert-marker { transition: left 280ms ease; }
+        }
+      `}</style>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-[12%] -top-28 -z-10 h-48 w-[75%] rotate-12 rounded-[48%] border-b border-sky-200/50 bg-sky-300/35 shadow-[0_16px_0_#7dd3fc55,0_32px_0_#7dd3fc35]" />
+      <header className="flex items-start justify-between gap-4 text-white">
+        <div>
+          <p className="text-sm font-medium text-sky-100">Hostel B · Sample data</p>
+          <h2 id="resource-details-title" className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">Flag high water use</h2>
+          <p className="mt-2 max-w-2xl text-sm text-sky-50 sm:text-base">{SCENE_CONTENT.alerts.description}</p>
+        </div>
+        <button type="button" aria-label="Close water alert details" onClick={onClose}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/70 bg-sky-100 text-sky-950 shadow hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <X size={21} aria-hidden="true" />
+        </button>
+      </header>
+
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-[1fr_1fr_.8fr]">
+        {[
+          ['Used today', number.format(litresUsed) + ' L', Droplets],
+          ['Daily limit', validLimit ? number.format(limitValue) + ' L' : '—', CalendarDays],
+        ].map(([label, value, Icon], index) => (
+          <div key={label} className={panel + ' flex min-w-0 flex-wrap items-center gap-3 break-words'} style={{ '--water-delay': index * 60 + 'ms' }}>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sky-200"><Icon aria-hidden="true" size={24} /></span>
+            <div className="min-w-0 border-l border-sky-800/25 pl-3"><dt className="text-sm font-medium">{label}</dt><dd className="mt-1 text-xl font-bold tabular-nums sm:text-3xl">{value}</dd></div>
+          </div>
+        ))}
+        <div className={panel + ' col-span-2 flex items-center justify-center lg:col-span-1'} style={{ '--water-delay': '120ms' }}>
+          <div className="relative flex h-24 w-24 flex-col items-center justify-center">
+            <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#afd8ec" strokeWidth="4" />
+              <circle className="water-alert-ring" cx="22" cy="22" r="18" fill="none" stroke="#126aa3" strokeWidth="4" pathLength="100"
+                strokeDasharray={(validLimit ? Math.min(100, litresUsed / limitValue * 100) : 0) + ' 100'} />
+            </svg>
+            <dt className="order-last text-xs">over limit</dt>
+            <dd className="max-w-[4rem] break-words text-center text-base font-bold leading-tight">{validLimit ? number.format(excess) + ' L' : '—'}</dd>
+          </div>
+        </div>
+      </dl>
+
+      <div role="status" className="water-alert-panel flex flex-wrap items-center gap-3 rounded-2xl border border-sky-200/40 bg-gradient-to-r from-[#103d64] to-[#0d2d50] px-5 py-4 text-white shadow-lg"
+        style={{ '--water-delay': '175ms' }}>
+        <TriangleAlert aria-hidden="true" size={24} className="shrink-0 text-sky-200" />
+        <p className="min-w-0 flex-1 break-words border-l border-white/40 pl-3 text-base font-semibold sm:text-xl">{status}</p>
+        <span className={'rounded-full px-3 py-1 text-sm font-semibold ' + (excess > 0 ? 'bg-rose-100 text-rose-900' : 'bg-sky-100 text-sky-950')}>
+          {validLimit ? (excess > 0 ? 'Alert' : 'Within limit') : 'Invalid limit'}
+        </span>
+      </div>
+
+      <figure className={panel} style={{ '--water-delay': '220ms' }}>
+        <figcaption className="mb-3 flex flex-wrap justify-between gap-2 text-sm sm:text-base">
+          <span><strong>{number.format(litresUsed)} L</strong> used today</span>
+          {validLimit && <span><strong>{number.format(limitValue)} L</strong> daily limit</span>}
+        </figcaption>
+        <div aria-hidden="true" className="relative mx-1 h-4 rounded-full bg-[#bedbed]">
+          <div className="water-alert-fill h-full origin-left rounded-full bg-gradient-to-r from-sky-500 via-sky-600 to-blue-800" style={{ width: usedPercent + '%' }} />
+          {validLimit && <span className="water-alert-marker absolute -inset-y-1 border-l-2 border-dashed border-[#102e48]" style={{ left: limitPercent + '%' }} />}
+        </div>
+      </figure>
+
+      <label className={panel + ' flex flex-wrap items-center gap-3'} style={{ '--water-delay': '260ms' }}>
+        <SlidersHorizontal aria-hidden="true" size={23} />
+        <span className="flex-1 font-semibold">Set daily limit (L)</span>
+        <input type="number" min="1" step="any" value={limit} aria-invalid={!validLimit}
+          onChange={(event) => setLimit(event.target.value)}
+          className="w-32 rounded-xl border border-sky-800/35 bg-sky-50 px-3 py-2 font-bold tabular-nums hover:border-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700" />
+      </label>
+    </div>
   );
 }
 
@@ -369,7 +478,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
         }}
         style={{ '--comet-accent': '190 219 240' }}
         className={'fixed inset-0 m-auto overflow-auto overscroll-contain rounded-3xl border border-sky-200/60 bg-slate-950 text-white shadow-2xl backdrop:bg-black/65 ' +
-          (resourceScene === 'savings' ? 'savings-dialog h-[86dvh] w-[88vw] max-w-none' : 'max-h-[85dvh] w-11/12 max-w-2xl')}
+          'h-[86dvh] w-[88vw] max-w-none ' + (resourceScene === 'savings' ? 'savings-dialog' : 'water-alert-dialog')}
       >
         {resourceScene === 'savings' ? (
           <SavingsDashboard
@@ -381,22 +490,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
             }}
           />
         ) : (
-        <div className="bg-gradient-to-br from-slate-800 to-slate-950 p-5 sm:p-8">
-          <header className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm text-sky-200">Hostel B · Sample data</p>
-              <h2 id="resource-details-title" className="mt-1 text-2xl font-semibold">{SCENE_CONTENT[resourceScene].title}</h2>
-            </div>
-            <button type="button" aria-label="Close details" onClick={() => resourceDialogRef.current.close()}
-              className={optionClass}>
-              <X aria-hidden="true" className="h-5 w-5" />
-            </button>
-          </header>
-          <p className="mt-3 text-sm text-white/85">{SCENE_CONTENT[resourceScene].description}</p>
-          <div className="mt-5 rounded-2xl border border-sky-200/20 bg-white/5 p-4">
-            <WaterThreshold limit={waterLimit} setLimit={setWaterLimit} />
-          </div>
-        </div>
+          <WaterAlertDashboard limit={waterLimit} setLimit={setWaterLimit} onClose={() => resourceDialogRef.current.close()} />
         )}
       </dialog>
       <HostelMeterDetails dialogRef={hostelDialogRef} onClose={() => handleDetailsClose(hostelOpenerRef)} />

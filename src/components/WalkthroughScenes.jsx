@@ -1,7 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { ArrowRight, CalendarDays, Target, Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
 import ElectricityDetailsModal from '@/components/ElectricityDetailsModal';
 import HostelMeterDetails from '@/components/HostelMeterDetails';
 import CometSurface from '@/components/CometSurface';
@@ -102,11 +103,13 @@ function WaterThreshold({ limit, setLimit }) {
   );
 }
 
-function SavingsReport({ onNavigate }) {
-  const baseline = 12500;
-  const current = 11750;
-  const target = 10;
-  const reduction = Math.round((baseline - current) / baseline * 100);
+const baseline = 12500;
+const current = 11750;
+const target = 10;
+const reduction = Math.round((baseline - current) / baseline * 100);
+const goalProgress = Math.min(100, reduction / target * 100);
+
+function SavingsReport() {
 
   return (
     <>
@@ -120,10 +123,89 @@ function SavingsReport({ onNavigate }) {
       <p className="mt-1 text-xs text-white/80">
         {number.format(current)} L this week · {number.format(baseline)} L baseline week
       </p>
-      <a href="#home" onClick={onNavigate} className="mt-3 inline-flex rounded-full border border-[rgb(var(--comet-accent)/0.3)] px-3 py-1.5 text-sm font-medium walkthrough-accent hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]">
+      <a href="#home" className="mt-3 inline-flex rounded-full border border-[rgb(var(--comet-accent)/0.3)] px-3 py-1.5 text-sm font-medium walkthrough-accent hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:rgb(var(--comet-accent))]">
         Back to campus ↑
       </a>
     </>
+  );
+}
+
+function SavingsDashboard({ onClose, onNavigate }) {
+  const card = 'savings-panel rounded-2xl border border-white/80 bg-sky-50/85 p-5 shadow-lg text-sky-950';
+  return (
+    <div className="relative isolate flex min-h-[86dvh] flex-col justify-between gap-5 overflow-hidden bg-gradient-to-b from-[#0d3a60] via-[#9ed1e8] to-[#d5effa] p-5 sm:p-8 lg:p-10">
+      <style>{`
+        @keyframes savings-enter {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes savings-fill {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        @keyframes savings-ring {
+          from { stroke-dasharray: 0 100; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          .savings-dialog[open] .savings-panel {
+            animation: savings-enter 380ms ease-out var(--savings-delay, 0ms) both;
+          }
+          .savings-dialog[open] .savings-fill { animation: savings-fill 680ms ease-out 280ms both; }
+          .savings-dialog[open] .savings-ring { animation: savings-ring 680ms ease-out 160ms both; }
+        }
+      `}</style>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-[10%] -top-28 -z-10 h-52 w-[73%] rotate-12 rounded-[48%] border-b border-sky-200/40 bg-sky-300/30 shadow-[0_16px_0_#7dd3fc55,0_32px_0_#7dd3fc35]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-[8%] -z-10 h-52 w-[118%] -rotate-3 rounded-[45%] bg-sky-600/25 shadow-[0_-18px_0_#38bdf830]" />
+      <header className="flex items-start justify-between gap-3 text-white">
+        <div className="flex items-center gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-100 text-[#103d62] shadow-lg sm:h-16 sm:w-16"><Droplets size={28} aria-hidden="true" /></span>
+          <div className="border-l border-sky-100/60 pl-4">
+            <p className="text-sm font-medium text-sky-100">Hostel B · Sample data</p>
+            <h2 id="resource-details-title" className="mt-1 font-serif text-3xl font-bold sm:text-4xl lg:text-5xl">Track the savings goal</h2>
+            <p className="mt-2 max-w-2xl text-sm text-sky-50 sm:text-base">{SCENE_CONTENT.savings.description}</p>
+          </div>
+        </div>
+        <button type="button" aria-label="Close savings details" onClick={onClose}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/40 bg-[#102e4a] text-white hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <X size={21} aria-hidden="true" />
+        </button>
+      </header>
+
+      <dl className="grid gap-3 md:grid-cols-3">
+        {[
+          ['This week', number.format(current) + ' L', BarChart3],
+          ['Baseline week', number.format(baseline) + ' L', CalendarDays],
+        ].map(([label, value, Icon], index) => (
+          <div key={label} className={card + ' flex items-center gap-4'} style={{ '--savings-delay': index * 65 + 'ms' }}>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-sky-200/80"><Icon size={25} aria-hidden="true" /></span>
+            <div className="border-l border-sky-900/25 pl-4"><dt className="text-sm font-semibold">{label}</dt><dd className="mt-1 font-serif text-2xl font-bold sm:text-3xl">{value}</dd></div>
+          </div>
+        ))}
+        <div className={card + ' flex items-center gap-4'} style={{ '--savings-delay': '130ms' }}>
+          <dt className="order-last border-l border-sky-900/25 pl-4 font-semibold">of target</dt>
+          <dd className="relative grid h-[4.5rem] w-[4.5rem] place-items-center font-serif text-xl font-bold">
+            <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 h-full w-full -rotate-90">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#acd5e9" strokeWidth="5" />
+              <circle className="savings-ring" cx="22" cy="22" r="18" fill="none" stroke="#116b9c" strokeWidth="5" pathLength="100" strokeDasharray={goalProgress + ' 100'} />
+            </svg>
+            {goalProgress}%
+          </dd>
+        </div>
+      </dl>
+
+      <section className={card} style={{ '--savings-delay': '195ms' }}>
+        <h3 className="flex items-center gap-3 font-serif text-xl font-bold sm:text-2xl"><Target aria-hidden="true" className="shrink-0" size={25} />{reduction}% less water against a {target}% reduction target</h3>
+        <div role="progressbar" aria-label="Water savings target progress" aria-valuenow={goalProgress} aria-valuemin={0} aria-valuemax={100}
+          className="mt-4 h-4 overflow-hidden rounded-full bg-[#aecfe0]">
+          <div className="savings-fill h-full origin-left rounded-full bg-gradient-to-r from-sky-600 to-teal-500" style={{ width: goalProgress + '%' }} />
+        </div>
+        <p className="mt-3 text-sm">{number.format(current)} L this week · {number.format(baseline)} L baseline week</p>
+      </section>
+
+      <a href="#home" onClick={onNavigate} className="group mx-auto inline-flex items-center gap-3 rounded-full bg-[#103a61] px-7 py-3 font-semibold text-white shadow-lg hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-900">
+        Back to campus <ArrowRight size={19} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+      </a>
+    </div>
   );
 }
 
@@ -220,7 +302,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
           const openerRef = isFacilities ? hostelOpenerRef : electricityOpenerRef;
           function showDetails() {
             if (isResource) {
-              setResourceScene(id);
+              flushSync(() => setResourceScene(id));
               resourceOpenerRef.current = document.getElementById('walkthrough-' + id + '-opener');
             }
             openDetails(detailsRef.current);
@@ -286,8 +368,19 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
           if (event.target === event.currentTarget) resourceDialogRef.current.close();
         }}
         style={{ '--comet-accent': '190 219 240' }}
-        className="fixed inset-0 m-auto max-h-[85dvh] w-11/12 max-w-2xl overflow-auto overscroll-contain rounded-3xl border border-sky-200/35 bg-slate-950 text-white shadow-2xl backdrop:bg-black/65"
+        className={'fixed inset-0 m-auto overflow-auto overscroll-contain rounded-3xl border border-sky-200/60 bg-slate-950 text-white shadow-2xl backdrop:bg-black/65 ' +
+          (resourceScene === 'savings' ? 'savings-dialog h-[86dvh] w-[88vw] max-w-none' : 'max-h-[85dvh] w-11/12 max-w-2xl')}
       >
+        {resourceScene === 'savings' ? (
+          <SavingsDashboard
+            onClose={() => resourceDialogRef.current.close()}
+            onNavigate={(event) => {
+              event.preventDefault();
+              resourceDialogRef.current.close();
+              requestAnimationFrame(() => { window.location.hash = 'home'; window.scrollTo(0, 0); });
+            }}
+          />
+        ) : (
         <div className="bg-gradient-to-br from-slate-800 to-slate-950 p-5 sm:p-8">
           <header className="flex items-start justify-between gap-4">
             <div>
@@ -301,13 +394,10 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
           </header>
           <p className="mt-3 text-sm text-white/85">{SCENE_CONTENT[resourceScene].description}</p>
           <div className="mt-5 rounded-2xl border border-sky-200/20 bg-white/5 p-4">
-            {resourceScene === 'alerts' ? (
-              <WaterThreshold limit={waterLimit} setLimit={setWaterLimit} />
-            ) : (
-              <SavingsReport onNavigate={() => resourceDialogRef.current.close()} />
-            )}
+            <WaterThreshold limit={waterLimit} setLimit={setWaterLimit} />
           </div>
         </div>
+        )}
       </dialog>
       <HostelMeterDetails dialogRef={hostelDialogRef} onClose={() => handleDetailsClose(hostelOpenerRef)} />
       <ElectricityDetailsModal

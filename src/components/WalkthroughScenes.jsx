@@ -293,7 +293,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
 
   return (
     <>
-      <div ref={ref} className="pointer-events-none fixed inset-x-0 bottom-20 z-20 px-4 text-white md:bottom-8 md:pl-28 md:pr-8">
+      <div ref={ref} className="pointer-events-none absolute inset-x-0 bottom-20 z-20 px-4 text-white md:bottom-8 md:pl-28 md:pr-8">
         {LATER_SCENES.map(({ id }) => {
           const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
           const isElectricity = id === 'live-monitoring';

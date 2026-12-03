@@ -64,7 +64,7 @@ export default function CampusDock() {
     <>
       {/* Desktop: subtle top-left floating dock below the navbar */}
       <div
-        className="fixed left-4 lg:left-5 top-24 z-30 hidden md:block anim-slide-in-left"
+        className="absolute left-4 lg:left-5 top-24 z-30 hidden md:block anim-slide-in-left"
         style={{ animationDelay: '0.3s', pointerEvents: 'auto' }}
       >
         <FloatingDock
@@ -76,7 +76,7 @@ export default function CampusDock() {
 
       {/* Mobile: compact horizontal dock near the bottom */}
       <div
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 md:hidden"
+        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 md:hidden"
         style={{ pointerEvents: 'auto' }}
       >
         <FloatingDock

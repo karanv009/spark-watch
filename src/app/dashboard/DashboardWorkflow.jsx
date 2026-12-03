@@ -70,8 +70,8 @@ export function ReadingHistory({ base, building, meter, readings, canWrite, page
   const href = pageHref ?? (offset => url(base, building.id, meter.id, offset) + (base === '/dashboard/admin' ? '#meter-history' : ''));
   return (
     <section id="meter-history" className={panel + ' dashboard-reading'}>
-      <h2 className="text-lg font-semibold"><Zap aria-hidden="true" className="dashboard-section-icon hidden" />{meter.name}</h2>
-      <p className="mb-4 text-sm text-white/70">{meter.code} · {meter.unit}</p>
+      <h2 className="text-lg font-semibold"><Zap aria-hidden="true" className="dashboard-section-icon hidden" />{base === '/dashboard/admin' ? 'Recent readings' : meter.name}</h2>
+      <p className="mb-4 text-sm text-white/70">{base === '/dashboard/admin' && meter.name + ' · '}{meter.code} · {meter.unit}</p>
       {canWrite && (
         <details className="mb-4 rounded-xl border border-white/10 p-3">
           <summary className="cursor-pointer font-medium">Record a reading</summary>
@@ -140,17 +140,17 @@ export default async function DashboardWorkflow({ token, role, selection }) {
             <nav aria-label="Buildings" className="flex flex-wrap gap-2">
               {buildings.map(item => <Link key={item.id} aria-current={item.id === building.id ? 'page' : undefined}
                 className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === building.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-                href={url(base, item.id)}>{item.name}</Link>)}
+                href={url(base, item.id) + (isAdmin ? '#campus' : '')}>{item.name}</Link>)}
             </nav>
             {units.length > 0 && <p className="mt-3 text-sm text-white/70">Units: {units.map(unit => unit.name).join(', ')}</p>}
           </div>
           {isAdmin && <SetupForms key={building.id} building={building} units={units} />}
-          <section className={panel}>
+          <section id={isAdmin ? 'meters' : undefined} className={panel}>
             <h2 className="mb-3 text-lg font-semibold"><Gauge aria-hidden="true" className="dashboard-section-icon hidden" />Meters</h2>
             {meter ? <nav aria-label="Meters" className="flex flex-wrap gap-2">
               {meters.map(item => <Link key={item.id} aria-current={item.id === meter.id ? 'page' : undefined}
                 className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === meter.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-                href={url(base, building.id, item.id)}>{item.name} · {item.unit}</Link>)}
+                href={url(base, building.id, item.id) + (isAdmin ? '#meters' : '')}>{item.name} · {item.unit}</Link>)}
             </nav> : <p className="text-sm text-white/70">No meters available for this building.</p>}
           </section>
           {role !== 'resident' && <CsvImport />}
@@ -160,7 +160,7 @@ export default async function DashboardWorkflow({ token, role, selection }) {
       {building && <>
         <div className={isAdmin ? "admin-alert-slide" : "contents"}><UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} /></div>
         <SavingsTargets token={token} role={role} building={building} units={units} meter={meter} base={base} selection={selection} />
-        <UsageAnalytics token={token} role={role} building={building} meter={meter} selection={selection} />
+        <UsageAnalytics token={token} role={role} building={building} meter={meter} selection={selection} buildings={isAdmin ? buildings : undefined} />
         {meter && <ReadingHistory base={base} key={meter.id} building={building} meter={meter} readings={readings} canWrite={role !== 'resident'} />}
       </>}
     </section>

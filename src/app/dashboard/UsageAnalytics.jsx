@@ -5,7 +5,7 @@ const periodOptions = { '7': 'Last 7 days', '30': 'Last 30 days', '90': 'Last 90
 const groups = { day: 'Daily', week: 'Weekly', month: 'Monthly' };
 const field = 'rounded-lg border border-emerald-100/20 bg-[#152720] px-3 py-2 text-sm';
 
-export default async function UsageAnalytics({ token, role, building, meter, selection, unitId }) {
+export default async function UsageAnalytics({ token, role, building, meter, selection, unitId, buildings }) {
   const days = typeof selection.days === 'string' && Object.hasOwn(periodOptions, selection.days) ? selection.days : '30';
   const group = typeof selection.group === 'string' && Object.hasOwn(groups, selection.group) ? selection.group : 'day';
   const meterOnly = role === 'resident' || selection.scope === 'meter';
@@ -31,7 +31,9 @@ export default async function UsageAnalytics({ token, role, building, meter, sel
     <section id="usage" className="scroll-mt-6 rounded-2xl border border-emerald-100/20 bg-[#192822] p-5">
       <h2 className="text-lg font-semibold"><BarChart3 aria-hidden="true" className="dashboard-section-icon hidden" />Consumption trends</h2>
       <form method="get" action={role === 'admin' ? '/dashboard/admin#usage' : undefined} className="mt-3 flex flex-wrap items-end gap-2">
-        <input type="hidden" name="building" value={building.id} />
+        {buildings ? <label className="grid gap-1 text-xs">Building<select name="building" className={field} defaultValue={building.id}>
+          {buildings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select></label> : <input type="hidden" name="building" value={building.id} />}
         {unitId && <input type="hidden" name="unit" value={unitId} />}
         {meter && <input type="hidden" name="meter" value={meter.id} />}
         {role !== 'resident' && <>

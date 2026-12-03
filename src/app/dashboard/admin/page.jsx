@@ -1,44 +1,44 @@
-import Link from 'next/link';
 import { ArrowUpRight, Building2, ClipboardList, Users } from 'lucide-react';
-import './admin-dashboard.css';
+import AdminFrame from './AdminFrame';
 import AdminCarousel from './AdminCarousel';
 import { campusRequest } from '@/services/campus';
 import DashboardWorkflow from '../DashboardWorkflow';
 import AdminAccounts from '../AdminAccounts';
-import { DashboardFrame, DashboardStats, DashboardUnavailable } from '../DashboardFrame';
+import { DashboardStats, DashboardUnavailable } from '../DashboardFrame';
 import { dashboardSession } from '../dashboard-session';
 
 export const metadata = { title: 'Admin Dashboard | Spark Watch' };
 
 const quickLinks = [
-  { href: '#campus', title: 'Campus inventory', description: 'Set up buildings, units and meters', icon: Building2, tone: 'campus' },
-  { href: '#accounts', title: 'Team access', description: 'Create accounts and manage assignments', icon: Users, tone: 'accounts' },
-  { href: '/dashboard/admin/issues', title: 'Issue reports', description: 'Review reported campus issues', icon: ClipboardList, tone: 'issues' },
+  { href: '#campus', title: 'Campus inventory', description: 'Set up buildings, units and meters', icon: Building2 },
+  { href: '#accounts', title: 'Team access', description: 'Create accounts and manage assignments', icon: Users },
+  { href: '/dashboard/admin/issues', title: 'Issue reports', description: 'Review reported campus issues', icon: ClipboardList },
 ];
 
-export default async function AdminDashboard({ searchParams }) {
+export default async function AdminDashboard({ searchParams = {} }) {
   const session = await dashboardSession('admin');
   if (!session) return <DashboardUnavailable />;
   const { token, user } = session;
   const stats = await campusRequest(token, '/dashboard/admin').catch(() => null);
   return (
-    <DashboardFrame user={user} title="Campus admin dashboard" variant="admin">
+    <AdminFrame user={user}>
+      <nav aria-label="Admin shortcuts" className="admin-shortcuts">
+        <a href="#campus"><Building2 size={19} aria-hidden="true" />Campus setup</a>
+        <a href="#accounts"><Users size={19} aria-hidden="true" />Manage accounts</a>
+        <a href="/dashboard/admin/issues"><ClipboardList size={19} aria-hidden="true" />Issue reports</a>
+      </nav>
       <div className="admin-overview">
-        <nav aria-label="Admin sections" className="admin-nav">
-          <a href="#campus" className="admin-nav-primary"><Building2 aria-hidden="true" />Campus setup</a>
-          <a href="#accounts"><Users aria-hidden="true" />Manage accounts</a>
-          <Link href="/dashboard/admin/issues"><ClipboardList aria-hidden="true" />Issue reports</Link>
-        </nav>
         {stats && <DashboardStats items={[
           ['Buildings', stats.buildings, 'buildings'], ['Electricity meters', stats.electricity_meters, 'electricity'],
           ['Water meters', stats.water_meters, 'water'], ['Accounts', stats.accounts, 'accounts'],
         ]} />}
+        {!stats && <p className="admin-notice" role="status">Campus totals are temporarily unavailable.</p>}
       </div>
       <section className="admin-quick-links" aria-labelledby="admin-quick-title">
         <h2 id="admin-quick-title">Quick actions</h2>
         <div className="admin-quick-grid">
-          {quickLinks.map(({ href, title, description, icon: Icon, tone }) => (
-            <a key={href} href={href} className="admin-quick-card" data-tone={tone}>
+          {quickLinks.map(({ href, title, description, icon: Icon }) => (
+            <a key={href} href={href} className="admin-quick-card">
               <Icon aria-hidden="true" className="admin-quick-icon" />
               <span>
                 <span className="admin-quick-title">{title}</span>
@@ -55,6 +55,6 @@ export default async function AdminDashboard({ searchParams }) {
         </div>
         <AdminAccounts token={token} offset={searchParams.accounts} />
       </AdminCarousel>
-    </DashboardFrame>
+    </AdminFrame>
   );
 }

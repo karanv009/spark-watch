@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Bell, Building2, BarChart3, CalendarDays, ClipboardList, Droplets, Expand, List, ShieldCheck, TrendingUp, X, Zap } from 'lucide-react';
+import HostelMeterDetails from '@/components/HostelMeterDetails';
 import CometSurface from '@/components/CometSurface';
 import { LATER_SCENES } from '@/lib/walkthrough';
 
@@ -262,7 +263,9 @@ const SCENE_CONTENT = {
 const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
   const [period, setPeriod] = useState('Daily');
   const dialogRef = useRef(null);
-  const openerRef = useRef(null);
+  const hostelDialogRef = useRef(null);
+  const electricityOpenerRef = useRef(null);
+  const hostelOpenerRef = useRef(null);
   const previousOverflow = useRef(null);
 
   function restoreScroll() {
@@ -273,8 +276,7 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
 
   useEffect(() => restoreScroll, []);
 
-  function openElectricityDetails() {
-    const dialog = dialogRef.current;
+  function openDetails(dialog) {
     if (dialog.open) return;
     dialog.showModal();
     const root = document.documentElement;
@@ -282,14 +284,9 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
     root.style.overflowY = 'hidden';
   }
 
-  function handleElectricityDetailsClose() {
+  function handleDetailsClose(openerRef) {
     restoreScroll();
     openerRef.current?.focus({ preventScroll: true });
-  }
-
-  function handleElectricityCardClick(event) {
-    if (event.target.closest('button') || window.getSelection()?.toString()) return;
-    openElectricityDetails();
   }
 
   return (
@@ -298,6 +295,10 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
         {LATER_SCENES.map(({ id }) => {
           const { location, title, icon: Icon, description, side, introX, introY, outroX, outroY, detail, tint, heading } = SCENE_CONTENT[id];
           const isElectricity = id === 'live-monitoring';
+          const isFacilities = id === 'facilities';
+          const canExpand = isElectricity || isFacilities;
+          const detailsRef = isFacilities ? hostelDialogRef : dialogRef;
+          const openerRef = isFacilities ? hostelOpenerRef : electricityOpenerRef;
           const receptionPlacement = id === 'roles' ? ' lg:relative lg:left-2 lg:skew-x-[-6deg] lg:skew-y-[3deg]' : '';
           return (
             <div key={id} hidden>
@@ -313,8 +314,11 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
               >
                 <section
                   aria-labelledby={`walkthrough-${id}-title`}
-                  onClick={isElectricity ? handleElectricityCardClick : undefined}
-                  className={`max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)] ${isElectricity ? 'cursor-pointer' : ''}`}
+                  onClick={canExpand ? (event) => {
+                    if (event.target.closest('button, a') || window.getSelection()?.toString()) return;
+                    openDetails(detailsRef.current);
+                  } : undefined}
+                  className={`max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-[inherit] p-4 sm:p-5 md:max-h-[calc(100dvh-8rem)] ${canExpand ? 'cursor-pointer' : ''}`}
                 >
                   <div className="walkthrough-caption walkthrough-accent flex items-center justify-between gap-2 text-xs font-semibold tracking-wide">
                     <span className="flex items-center gap-2">
@@ -327,16 +331,17 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
                   <div className="walkthrough-detail walkthrough-data mt-3 rounded-xl border p-3">
                     {isElectricity ? <ElectricityChart period={period} setPeriod={setPeriod} /> : detail}
                   </div>
-                    {isElectricity && (
+                    {canExpand && (
                       <button
                         ref={openerRef}
                         type="button"
                         aria-haspopup="dialog"
+                        aria-controls={isFacilities ? "hostel-meter-details" : undefined}
                         className={optionClass + ' walkthrough-detail mt-3 inline-flex items-center gap-1.5'}
-                        onClick={openElectricityDetails}
+                        onClick={() => openDetails(detailsRef.current)}
                       >
                         <Expand aria-hidden="true" className="h-3.5 w-3.5" />
-                        View details
+                        {isFacilities ? 'View meter details' : 'View details'}
                       </button>
                     )}
                 </section>
@@ -345,9 +350,10 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
           );
         })}
       </div>
+      <HostelMeterDetails dialogRef={hostelDialogRef} onClose={() => handleDetailsClose(hostelOpenerRef)} />
       <ElectricityDetails
         dialogRef={dialogRef}
-        onClose={handleElectricityDetailsClose}
+        onClose={() => handleDetailsClose(electricityOpenerRef)}
         period={period}
         setPeriod={setPeriod}
       />

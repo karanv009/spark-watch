@@ -13,7 +13,7 @@ metersRouter.use(authenticate);
 readingsRouter.use(authenticate);
 
 const meterFields = 'id building_id unit_id name code utility_type unit meter_type created_at -_id';
-const readingFields = 'id meter_id reading_value consumption_since_previous unit recorded_at source -_id';
+const readingFields = 'id meter_id reading_value consumption_since_previous unit recorded_at source baseline_reason -_id';
 const utilityTypes = ['electricity', 'water'];
 
 function invalid(field, message) {
@@ -80,6 +80,46 @@ metersRouter.get('/', async (req, res, next) => {
   }
 });
 
+metersRouter.get('/reading-status', authorizeRoles('admin', 'manager'), async (req, res, next) => {
+  try {
+    const { building_id, max_age_days = '7' } = req.query;
+    if (typeof max_age_days !== 'string' || !/^\d{1,3}$/.test(max_age_days)
+      || Number(max_age_days) < 1 || Number(max_age_days) > 365) {
+      throw invalid('max_age_days', 'Choose a whole number from 1 to 365.');
+    }
+    const scope = meterScope(req.user);
+    const filters = building_id === undefined ? {} : { building_id: uuid(building_id, 'building_id') };
+    const cutoff = new Date(Date.now() - Number(max_age_days) * 86_400_000);
+    const { limit, offset } = pagination(req.query);
+    const [result] = await Meter.aggregate([
+      { $match: { $and: [scope, filters] } },
+      { $sort: { _id: 1 } },
+      { $facet: {
+        count: [{ $count: 'total' }],
+        items: [
+          { $skip: offset }, { $limit: limit },
+          { $lookup: {
+            from: Reading.collection.name, localField: 'id', foreignField: 'meter_id',
+            pipeline: [{ $sort: { recorded_at: -1 } }, { $limit: 1 }, { $project: { recorded_at: 1, _id: 0 } }],
+            as: 'latest',
+          } },
+          { $set: { last_reading_at: { $ifNull: [{ $first: '$latest.recorded_at' }, null] } } },
+          { $project: {
+            _id: 0, id: 1, building_id: 1, name: 1, code: 1, utility_type: 1, last_reading_at: 1,
+            status: { $switch: { branches: [
+              { case: { $eq: ['$last_reading_at', null] }, then: 'never_read' },
+              { case: { $lt: ['$last_reading_at', cutoff] }, then: 'overdue' },
+            ], default: 'current' } },
+          } },
+        ],
+      } },
+    ]);
+    return res.json(paginatedResponse(result.items, result.count[0]?.total ?? 0, limit, offset));
+  } catch (error) {
+    return next(error);
+  }
+});
+
 metersRouter.post('/', authorizeRoles('admin'), async (req, res, next) => {
   try {
     const body = req.body ?? {};
@@ -122,7 +162,8 @@ readingsRouter.get('/', async (req, res, next) => {
       filter.meter_id = { $in: await Meter.distinct('id', scope) };
     }
     if (Object.keys(period).length) filter.recorded_at = period;
-    return res.json(await list(Reading, filter, readingFields, { recorded_at: -1, _id: -1 }, req.query, 50));
+    const fields = req.user.role === 'resident' ? readingFields : readingFields + ' recorded_by';
+    return res.json(await list(Reading, filter, fields, { recorded_at: -1, _id: -1 }, req.query, 50));
   } catch (error) {
     return next(error);
   }
@@ -137,19 +178,19 @@ function lockMeter(scope, session) {
   return Meter.findOneAndUpdate(scope, { $inc: { reading_revision: 1 } }, { session, timestamps: false });
 }
 
-async function saveReading(meter, { reading_value, recorded_at, source }, session) {
+async function saveReading(meter, { reading_value, recorded_at, source, baseline_reason, recorded_by }, session) {
   const meter_id = meter.id;
   const last = await Reading.findOne({ meter_id }).sort({ recorded_at: -1 }).session(session).lean();
   if (last && recorded_at <= last.recorded_at) {
     if (await Reading.exists({ meter_id, recorded_at }).session(session)) throw duplicateReading();
     throw invalid('recorded_at', 'Use a timestamp later than the latest reading.');
   }
-  if (last && reading_value < last.reading_value) {
+  if (last && !baseline_reason && reading_value < last.reading_value) {
     throw new AppError('READING_BELOW_PREVIOUS', 'The reading cannot be lower than the previous reading.', 422);
   }
-  const consumption = last ? reading_value - last.reading_value : null;
+  const consumption = last && !baseline_reason ? reading_value - last.reading_value : null;
   const reading = await new Reading({
-    meter_id, reading_value, recorded_at, source, unit: meter.unit,
+    meter_id, reading_value, recorded_at, source, baseline_reason, recorded_by, unit: meter.unit,
     consumption_since_previous: consumption,
   }).save({ session });
   if (consumption !== null) {
@@ -173,21 +214,35 @@ readingsRouter.post('/', authorizeRoles('admin', 'manager'), async (req, res, ne
     const body = req.body ?? {};
     const meter_id = uuid(body.meter_id, 'meter_id');
     const recorded_at = timestamp(body.recorded_at, 'recorded_at');
-    const { reading_value, source = 'manual' } = body;
+    const { reading_value, source = 'manual', baseline_reason } = body;
+    if (baseline_reason !== undefined && (source !== 'manual' || !['reset', 'replacement'].includes(baseline_reason))) {
+      throw invalid('baseline_reason', 'Use reset or replacement with a manual reading.');
+    }
     if (!Number.isFinite(reading_value) || reading_value < 0) {
       throw invalid('reading_value', 'Enter a non-negative number.');
     }
     if (!['manual', 'simulator'].includes(source)) throw invalid('source', 'Choose manual or simulator.');
 
-    const reading = await mongoose.connection.transaction(async (session) => {
+    const { reading, replayed } = await mongoose.connection.transaction(async (session) => {
       const meter = await lockMeter({ ...meterScope(req.user), id: meter_id }, session);
       if (!meter) throw notFound();
-      return saveReading(meter, { reading_value, recorded_at, source }, session);
+      if (source === 'simulator') {
+        const existing = await Reading.findOne({ meter_id, recorded_at }).session(session).lean();
+        if (existing) {
+          if (existing.source !== source || existing.reading_value !== reading_value) throw duplicateReading();
+          return { reading: existing, replayed: true };
+        }
+      }
+      const reading = await saveReading(meter, {
+        reading_value, recorded_at, source, baseline_reason, recorded_by: req.user.id,
+      }, session);
+      return { reading, replayed: false };
     });
 
-    return res.status(201).json({
+    return res.status(replayed ? 200 : 201).json({
       id: reading.id, meter_id, reading_value, recorded_at, source, unit: reading.unit,
       consumption_since_previous: reading.consumption_since_previous,
+      ...(baseline_reason && { baseline_reason }),
     });
   } catch (error) {
     if (error.code === 11000 && error.keyPattern?.recorded_at) return next(duplicateReading());
@@ -260,8 +315,8 @@ export const alertsRouter = Router();
 thresholdsRouter.use(authenticate, authorizeRoles('admin', 'manager'));
 alertsRouter.use(authenticate, authorizeRoles('admin', 'manager'));
 
-const thresholdFields = 'id meter_id max_consumption unit is_active -_id';
-const alertFields = 'id meter_id building_id utility_type observed_consumption threshold unit status message triggered_at -_id';
+const thresholdFields = 'id meter_id max_consumption unit is_active created_by deactivated_by deactivated_at -_id';
+const alertFields = 'id meter_id building_id utility_type observed_consumption threshold unit status message triggered_at acknowledged_by acknowledged_at resolved_by resolved_at -_id';
 const alertStatuses = ['open', 'acknowledged', 'resolved'];
 
 thresholdsRouter.get('/', async (req, res, next) => {
@@ -287,7 +342,7 @@ thresholdsRouter.post('/', authorizeRoles('admin'), async (req, res, next) => {
     if (typeof is_active !== 'boolean') throw invalid('is_active', 'Use true or false.');
     const meter = await Meter.findOne({ ...meterScope(req.user), id: meter_id }, 'unit').lean();
     if (!meter) throw notFound();
-    const { id, unit } = await Threshold.create({ meter_id, max_consumption, is_active, unit: meter.unit });
+    const { id, unit } = await Threshold.create({ meter_id, max_consumption, is_active, unit: meter.unit, created_by: req.user.id });
     return res.status(201).json({ id, meter_id, max_consumption, unit, is_active });
   } catch (error) {
     return next(error);
@@ -329,7 +384,10 @@ alertsRouter.post('/:id/:action(acknowledge|resolve)', async (req, res, next) =>
     const status = resolve ? 'resolved' : 'acknowledged';
     const allowed = resolve ? ['open', 'acknowledged'] : ['open'];
     const updated = await Alert.findOneAndUpdate(
-      { ...scope, status: { $in: allowed } }, { $set: { status } },
+      { ...scope, status: { $in: allowed } },
+      { $set: resolve
+        ? { status, resolved_by: req.user.id, resolved_at: new Date() }
+        : { status, acknowledged_by: req.user.id, acknowledged_at: new Date() } },
       { returnDocument: 'after', projection: alertFields },
     ).lean();
     if (updated) return res.json(updated);
@@ -348,11 +406,14 @@ thresholdsRouter.post('/:id/deactivate', authorizeRoles('admin'), async (req, re
     const id = uuid(req.params.id, 'id');
     const threshold = await Threshold.findOne({ id }, 'meter_id').lean();
     if (!threshold || !await Meter.exists({ ...meterScope(req.user), id: threshold.meter_id })) throw notFound();
-    const updated = await Threshold.findOneAndUpdate({ id }, { $set: { is_active: false } }, {
+    const updated = await Threshold.findOneAndUpdate({ id, is_active: true }, {
+      $set: { is_active: false, deactivated_by: req.user.id, deactivated_at: new Date() },
+    }, {
       returnDocument: 'after', projection: thresholdFields,
     }).lean();
-    if (!updated) throw notFound();
-    return res.json(updated);
+    const result = updated ?? await Threshold.findOne({ id }, thresholdFields).lean();
+    if (!result) throw notFound();
+    return res.json(result);
   } catch (error) {
     return next(error);
   }
@@ -476,7 +537,7 @@ readingsRouter.post('/import', authorizeRoles('admin', 'manager'), (req, res, ne
       }
       for (const row of rows) {
         try {
-          await saveReading(meters.get(row.meter_code), row, session);
+          await saveReading(meters.get(row.meter_code), { ...row, recorded_by: req.user.id }, session);
         } catch (error) {
           if (error.code === 11000 && error.keyPattern?.recorded_at) {
             throw invalidRow(row.row, 'recorded_at', duplicateReading().message);

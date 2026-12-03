@@ -72,6 +72,8 @@ const readingSchema = campusSchema({
   },
   unit: meterUnit,
   recorded_at: { type: Date, required: true },
+  baseline_reason: { type: String, enum: ['reset', 'replacement'] },
+  recorded_by: optionalUuid,
   source: { type: String, enum: ['manual', 'csv', 'simulator'], default: 'manual', required: true },
 });
 readingSchema.index({ meter_id: 1, recorded_at: -1 }, { unique: true });
@@ -81,6 +83,9 @@ const thresholdSchema = campusSchema({
   max_consumption: nonNegativeNumber,
   unit: meterUnit,
   is_active: { type: Boolean, default: true, required: true },
+  created_by: optionalUuid,
+  deactivated_by: optionalUuid,
+  deactivated_at: Date,
 });
 thresholdSchema.index({ meter_id: 1, is_active: 1 });
 
@@ -99,6 +104,10 @@ const alertSchema = campusSchema({
   },
   message: requiredText,
   triggered_at: { type: Date, required: true },
+  acknowledged_by: optionalUuid,
+  acknowledged_at: Date,
+  resolved_by: optionalUuid,
+  resolved_at: Date,
 });
 alertSchema.pre('validate', setMeterUnit);
 alertSchema.index({ building_id: 1, status: 1, triggered_at: -1 });

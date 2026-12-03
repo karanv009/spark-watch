@@ -30,3 +30,16 @@ Auth, user management, buildings, units, meters and manual readings are availabl
 ## Tests
 
 Run `npm test` from `backend`. The suite starts a temporary local MongoDB replica set and may download the test server binary on first run. It sets its own URI, database name and signing secret.
+
+## Meter operations
+
+- Staff can send `baseline_reason: "reset"` or `"replacement"` with a manual reading to establish a new cumulative starting value on the same meter. The transition interval has no calculated consumption or threshold alert. Later readings calculate usage from the new baseline.
+- Administrators and facility managers can call `GET /api/v1/meters/reading-status?max_age_days=7`. The paginated response shows `current`, `overdue`, or `never_read` for meters they can manage. Optionally pass `building_id`, `limit`, and `offset`.
+- Reading lists for staff include who recorded each reading when available. Thresholds and alerts retain the accounts and timestamps for supported lifecycle changes. Older records may lack this metadata.
+- To submit a synthetic cumulative reading, set `SPARK_WATCH_SIMULATOR_TOKEN` to a staff API access token and run the following from the backend directory. Use a meter ID in that account's scope and a timestamp after the previous reading.
+
+  ```sh
+  node src/scripts/sendSimulatedReading.js METER_UUID 2026-12-03T12:00:00Z 2124
+  ```
+
+  Retrying the exact same simulator reading returns the original reading with HTTP 200. A conflicting value for the same meter and timestamp returns HTTP 409. The script uses the local backend by default and accepts an override via `SPARK_WATCH_API_BASE_URL`.

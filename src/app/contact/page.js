@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
+import { SESSION_COOKIE } from '@/services/auth';
+import ContactArtwork, { ContactForm } from './ContactArtwork';
 import { ArrowLeft, ArrowRight, Bell, Building2, BarChart3, ClipboardList, Github, House, Leaf, Send, ShieldCheck, Zap } from 'lucide-react';
 
 export const metadata = {
@@ -37,11 +40,13 @@ const panel = 'relative isolate overflow-hidden rounded-3xl border border-emeral
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200';
 const button = 'group inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ' + focus;
 const arrow = 'motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1';
-const field = 'mt-1.5 block w-full rounded-xl border border-emerald-100/20 bg-white/5 px-4 py-2.5 text-sm text-white placeholder:text-slate-400 hover:border-emerald-300/45 ' + focus;
 
 export default function ContactPage() {
+  const signedIn = Boolean(cookies().get(SESSION_COOKIE)?.value);
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-[#071311] text-slate-50">
+    <>
+    <ContactArtwork signedIn={signedIn} />
+    <div className="relative isolate min-h-screen overflow-hidden bg-[#071311] text-slate-50 lg:hidden">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[29rem] bg-[linear-gradient(90deg,#071311_8%,#071311e8_37%,#07131136_100%),linear-gradient(0deg,#071311_0%,transparent_66%),url('/phase1frame/ezgif-frame-108.jpg')] bg-cover bg-center lg:bg-right-top" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_bottom_left,#18665080,transparent_55%)]" />
 
@@ -111,21 +116,7 @@ export default function ContactPage() {
               <Send size={22} className="text-emerald-300" aria-hidden="true" /> Get in touch
             </h2>
             <p className="mt-2 text-sm text-slate-300">Draft website feedback here, then review and submit it on GitHub. GitHub issues are public.</p>
-            <form action={repository + '/issues/new'} method="get" className="mt-4 space-y-3">
-              <label className="block text-sm font-medium text-slate-200">
-                Subject
-                <input className={field} name="title" placeholder="What is your feedback about?" required maxLength={150} />
-              </label>
-              <label className="block text-sm font-medium text-slate-200">
-                Your message
-                <textarea className={field} name="body" placeholder="Describe the website issue or suggestion." required rows={3} maxLength={1200} />
-              </label>
-              <div className="flex justify-end">
-                <button type="submit" className={button + ' bg-emerald-300 text-emerald-950 hover:bg-emerald-100'}>
-                  Continue to GitHub <ArrowRight size={16} className={arrow} aria-hidden="true" />
-                </button>
-              </div>
-            </form>
+            <ContactForm />
           </section>
         </div>
       </main>
@@ -138,5 +129,6 @@ export default function ContactPage() {
         </div>
       </footer>
     </div>
+    </>
   );
 }

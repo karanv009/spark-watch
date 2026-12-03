@@ -39,7 +39,7 @@ export default function CampusStatistics() {
   return (
     <aside
       aria-labelledby="campus-snapshot-title"
-      className="hero-scroll hero-snapshot pointer-events-auto w-full max-w-sm"
+      className="hero-scroll hero-snapshot pointer-events-auto w-full max-w-sm origin-bottom-right lg:[transform:skewY(9deg)]"
       onPointerMove={moveCard}
       onPointerLeave={resetCard}
       onPointerCancel={resetCard}

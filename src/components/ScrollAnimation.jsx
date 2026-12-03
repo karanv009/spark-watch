@@ -266,8 +266,8 @@ export default function ScrollAnimation() {
 
     /* ── Resize canvas to viewport ── */
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = canvas.clientWidth;
+      canvas.height = canvas.clientHeight;
       lastPaintedImage = undefined;
       drawFrame(Math.round(state.currentFrame));
       onScroll();
@@ -277,7 +277,7 @@ export default function ScrollAnimation() {
          and sets the --hero-fade CSS custom property ── */
     function onScroll() {
       const scrollTop = window.scrollY;
-      const maxScroll = walkthrough.offsetHeight - window.innerHeight;
+      const maxScroll = walkthrough.offsetHeight - canvas.clientHeight;
       const fraction = maxScroll > 0
         ? Math.max(0, Math.min(1, scrollTop / maxScroll))
         : 0;
@@ -363,7 +363,7 @@ export default function ScrollAnimation() {
     <>
       {/* ── Loading overlay ── */}
       <div
-        className={`fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-500 ${
+        className={`absolute inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-500 ${
           loaded ? 'opacity-0 pointer-events-none' : ''
         }`}
       >
@@ -386,7 +386,7 @@ export default function ScrollAnimation() {
       <section
         ref={hostelExteriorRef}
         aria-labelledby="hostel-exterior-title"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
+        className="pointer-events-none absolute inset-x-0 bottom-20 z-10 flex flex-col gap-7 px-5 text-white md:bottom-8 md:flex-row md:items-end md:justify-between md:pl-28 md:pr-8 lg:pr-10"
         style={{ visibility: 'hidden' }}
       >
         <CometSurface
@@ -423,13 +423,13 @@ export default function ScrollAnimation() {
         hidden
         href="/login"
         aria-label="Open campus sign in"
-        className="fixed z-[19] rounded-xl hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="absolute z-[19] rounded-xl hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       />
 
-      {/* ── Canvas (fixed viewport background) ── */}
+      {/* ── Canvas (pinned walkthrough background) ── */}
       <canvas
         ref={canvasRef}
-        className="fixed top-0 left-0 w-screen h-screen block"
+        className="absolute top-0 left-0 h-full w-full block"
         style={{ zIndex: 0 }}
       />
     </>

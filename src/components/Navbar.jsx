@@ -75,7 +75,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className="fixed inset-x-0 top-0 z-40 px-3 pt-3 transition-all duration-500 anim-fade-in-down sm:px-5 sm:pt-4"
+      className="absolute inset-x-0 top-0 z-40 px-3 pt-3 transition-all duration-500 anim-fade-in-down sm:px-5 sm:pt-4"
       style={{ pointerEvents: 'auto' }}
     >
       <div className={`mx-auto flex max-w-[1360px] items-center justify-between gap-3 rounded-full border border-white/45 px-4 py-2.5 shadow-[0_12px_40px_rgba(8,18,28,0.2)] backdrop-blur-2xl transition-all duration-500 sm:px-7 ${scrolled ? 'bg-slate-950/55' : 'bg-slate-100/15'}`}>

@@ -1,7 +1,8 @@
 'use client';
 
 import { forwardRef, useEffect, useRef, useState } from 'react';
-import { Bell, Building2, BarChart3, CalendarDays, ClipboardList, Droplets, Expand, List, ShieldCheck, TrendingUp, X, Zap } from 'lucide-react';
+import { Bell, Building2, BarChart3, ClipboardList, Droplets, Expand, ShieldCheck, X } from 'lucide-react';
+import ElectricityDetailsModal from '@/components/ElectricityDetailsModal';
 import HostelMeterDetails from '@/components/HostelMeterDetails';
 import CometSurface from '@/components/CometSurface';
 import { LATER_SCENES } from '@/lib/walkthrough';
@@ -68,91 +69,6 @@ function ElectricityChart({ period, setPeriod, expanded = false }) {
         </ul>
       </figure>
     </>
-  );
-}
-
-function ElectricityDetails({ dialogRef, onClose, period, setPeriod }) {
-  const readings = ENERGY_PERIODS[period];
-  const total = readings.reduce((sum, [, value]) => sum + value, 0);
-  const { accent, base } = SCENE_CONTENT['live-monitoring'].tint;
-  const [peakLabel, peakValue] = readings.reduce((peak, reading) =>
-    reading[1] > peak[1] ? reading : peak
-  );
-
-  function closeDetails() {
-    dialogRef.current.close();
-  }
-
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby="electricity-details-title"
-      aria-describedby="electricity-details-source"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) closeDetails();
-      }}
-      style={{ '--comet-accent': accent, '--glass-base': base }}
-      className="electricity-dialog fixed inset-0 m-auto h-[85dvh] max-h-none w-11/12 max-w-none overflow-auto overscroll-contain rounded-3xl border border-blue-200/40 bg-slate-950/95 text-white shadow-[0_30px_100px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop:bg-black/70 md:h-[70dvh] md:w-[70vw]"
-    >
-      <div className="relative min-h-full overflow-hidden bg-gradient-to-br from-slate-800/95 via-slate-900/95 to-[#07111f] p-4 sm:p-6 lg:p-8">
-        <Zap aria-hidden="true" className="pointer-events-none absolute right-24 top-5 h-48 w-48 rotate-12 text-sky-300/[0.07] sm:right-32 sm:top-4 sm:h-64 sm:w-64" />
-        <header className="relative z-10 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-amber-200/35 bg-amber-300/10 text-amber-300 shadow-[0_0_28px_rgba(250,204,21,0.13)] sm:h-16 sm:w-16">
-              <Zap aria-hidden="true" className="h-7 w-7 sm:h-9 sm:w-9" />
-            </span>
-            <span aria-hidden="true" className="hidden h-12 w-px bg-amber-200/70 sm:block" />
-            <div>
-              <p className="text-xs font-medium tracking-wide text-slate-300">Hostel B · Electrical room</p>
-              <h2 id="electricity-details-title" className="mt-1 text-xl font-semibold tracking-tight sm:text-3xl">Electricity usage</h2>
-              <p id="electricity-details-source" className="mt-1 text-sm text-slate-300">Sample meter readings in kWh</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            autoFocus
-            aria-label="Close electricity details"
-            onClick={closeDetails}
-            className="relative z-10 rounded-full border border-blue-200/30 bg-slate-950/60 p-2.5 text-slate-100 shadow-lg hover:bg-blue-100/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
-        </header>
-
-        <dl aria-live="polite" className="relative z-10 mt-5 grid gap-2 sm:grid-cols-3 sm:gap-3">
-          <div className="electricity-stat electricity-stat-total"><BarChart3 aria-hidden="true" className="h-5 w-5 text-emerald-300" /><div><dt>Total shown</dt><dd>{number.format(total)} kWh</dd></div></div>
-          <div className="electricity-stat electricity-stat-average"><CalendarDays aria-hidden="true" className="h-5 w-5 text-sky-300" /><div><dt>Average per reading</dt><dd>{number.format(total / readings.length)} kWh</dd></div></div>
-          <div className="electricity-stat electricity-stat-peak"><TrendingUp aria-hidden="true" className="h-5 w-5 text-amber-300" /><div><dt>Peak reading · {peakLabel}</dt><dd>{number.format(peakValue)} kWh</dd></div></div>
-        </dl>
-
-        <div className="relative z-10 mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="electricity-panel rounded-2xl border p-3 sm:p-4">
-            <ElectricityChart period={period} setPeriod={setPeriod} expanded />
-          </div>
-          <div className="electricity-panel rounded-2xl border p-3 sm:p-4">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><List aria-hidden="true" className="h-4 w-4 text-cyan-300" />Reading breakdown</div>
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">Reading breakdown</caption>
-              <thead className="text-slate-300">
-                <tr>
-                  <th scope="col" className="pb-2 font-medium">Period</th>
-                  <th scope="col" className="pb-2 text-right font-medium">Usage (kWh)</th>
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {readings.map(([label, value]) => (
-                  <tr key={label} className="border-t border-white/10">
-                    <th scope="row" className="py-2 font-normal">{label}</th>
-                    <td className="py-2 text-right">{number.format(value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </dialog>
   );
 }
 
@@ -394,7 +310,8 @@ const WalkthroughScenes = forwardRef(function WalkthroughScenes(_, ref) {
         </div>
       </dialog>
       <HostelMeterDetails dialogRef={hostelDialogRef} onClose={() => handleDetailsClose(hostelOpenerRef)} />
-      <ElectricityDetails
+      <ElectricityDetailsModal
+        energyPeriods={ENERGY_PERIODS}
         dialogRef={dialogRef}
         onClose={() => handleDetailsClose(electricityOpenerRef)}
         period={period}

@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import DashboardWorkflow from './DashboardWorkflow';
 import { dashboardSession, roleHome } from './dashboard-session';
-import { DashboardFrame, DashboardUnavailable } from './DashboardFrame';
+import ManagerFrame from './ManagerFrame';
+import { DashboardUnavailable } from './DashboardFrame';
 
 export const metadata = { title: 'Dashboard | Spark Watch' };
 
@@ -17,8 +18,8 @@ export default async function Dashboard({ searchParams }) {
     redirect(roleHome(user.role) + (query.size ? '?' + query : ''));
   }
   return (
-    <DashboardFrame user={user} title="Facility manager dashboard">
+    <ManagerFrame user={user}>
       <DashboardWorkflow token={token} role={user.role} selection={searchParams} />
-    </DashboardFrame>
+    </ManagerFrame>
   );
 }

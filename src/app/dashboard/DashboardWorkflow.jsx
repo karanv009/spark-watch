@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Building2, Gauge, Zap } from 'lucide-react';
+import { ArrowRight, Building2, FileUp, Gauge, Plus, Zap } from 'lucide-react';
+import ManagerAction from './ManagerAction';
 import UsageAnalytics from './UsageAnalytics';
 import UsageAlerts from './UsageAlerts';
 import CsvImport from './CsvImport';
@@ -109,6 +110,7 @@ export function ReadingHistory({ base, building, meter, readings, canWrite, page
 
 export default async function DashboardWorkflow({ token, role, selection }) {
   const isAdmin = role === 'admin';
+  const isManager = role === 'manager';
   const base = roleHome(role);
   let buildings, building, units, meters, meter, readings;
   try {
@@ -131,32 +133,54 @@ export default async function DashboardWorkflow({ token, role, selection }) {
   }
 
   return (
-    <section aria-label="Campus monitoring" className="mt-6 grid gap-4">
+    <section aria-label="Campus monitoring" className={isManager ? "manager-grid" : "mt-6 grid gap-4"}>
       <div className={isAdmin ? 'admin-campus-setup' : 'contents'}>
         {isAdmin && <AddBuilding />}
-        {!building ? <p className="text-white/70">No buildings available.{isAdmin && ' Add a building to get started.'}</p> : <>
-          <div className={panel + ' dashboard-building-list'}>
-            <h2 className="mb-3 text-lg font-semibold"><Building2 aria-hidden="true" className="dashboard-section-icon hidden" />Buildings</h2>
-            <nav aria-label="Buildings" className="flex flex-wrap gap-2">
+        {!building ? <p id={isManager ? 'assigned-building' : undefined} className={isManager ? panel : 'text-white/70'}>No buildings available.{isAdmin && ' Add a building to get started.'}</p> : <>
+          <div id={isManager ? 'assigned-building' : undefined} className={panel + ' dashboard-building-list'}>
+            <h2 className="mb-3 text-lg font-semibold"><Building2 aria-hidden="true" className="dashboard-section-icon hidden" />{isManager ? 'Assigned building' : 'Buildings'}</h2>
+            {isManager ? (
+              <form action="/dashboard#assigned-building" className="manager-building-filter">
+                <label className="sr-only" htmlFor="manager-building">Assigned building</label>
+                <select id="manager-building" name="building" defaultValue={building.id}>
+                  {buildings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </select>
+                <button type="submit">Apply</button>
+              </form>
+            ) : <nav aria-label="Buildings" className="flex flex-wrap gap-2">
               {buildings.map(item => <Link key={item.id} aria-current={item.id === building.id ? 'page' : undefined}
                 className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === building.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-                href={url(base, item.id) + (isAdmin ? '#campus' : '')}>{item.name}</Link>)}
-            </nav>
+                href={url(base, item.id) + '#campus'}>{item.name}</Link>)}
+            </nav>}
             {units.length > 0 && <p className="mt-3 text-sm text-white/70">Units: {units.map(unit => unit.name).join(', ')}</p>}
           </div>
           {isAdmin && <SetupForms key={building.id} building={building} units={units} />}
-          <section id={isAdmin ? 'meters' : undefined} className={panel}>
+          <section id="meters" className={panel}>
             <h2 className="mb-3 text-lg font-semibold"><Gauge aria-hidden="true" className="dashboard-section-icon hidden" />Meters</h2>
             {meter ? <nav aria-label="Meters" className="flex flex-wrap gap-2">
               {meters.map(item => <Link key={item.id} aria-current={item.id === meter.id ? 'page' : undefined}
                 className={'rounded-lg border border-white/15 px-3 py-2 text-sm ' + (item.id === meter.id ? 'bg-emerald-300 text-emerald-950' : 'hover:bg-white/10')}
-                href={url(base, building.id, item.id) + (isAdmin ? '#meters' : '')}>{item.name} · {item.unit}</Link>)}
+                href={url(base, building.id, item.id) + '#meters'}>{item.name} · {item.unit}</Link>)}
             </nav> : <p className="text-sm text-white/70">No meters available for this building.</p>}
           </section>
-          {role !== 'resident' && <CsvImport />}
+          {isAdmin && <CsvImport />}
         </>}
       </div>
+      {!building && isManager && <div className={panel}>
+        <p id="meters">Ask an administrator to assign you a building.</p>
+        <p id="meter-history">Readings, alerts, reports, and targets will then appear here.</p>
+        <span id="alerts" /><span id="usage" /><span id="targets" />
+      </div>}
       {!building && isAdmin && <p className="admin-carousel-empty rounded-xl border p-5">Add a building to start monitoring campus usage.</p>}
+      {isManager && building && <section className="manager-quick" aria-labelledby="manager-actions">
+        <h2 id="manager-actions">Quick actions</h2>
+        <div>
+          {meter && <ManagerAction target="meter-history"><Plus aria-hidden="true" /><span><strong>Add reading</strong><small>Record a cumulative meter value</small></span><ArrowRight aria-hidden="true" /></ManagerAction>}
+          <ManagerAction target="manager-import"><FileUp aria-hidden="true" /><span><strong>Import readings</strong><small>Upload a CSV for your assigned meters</small></span><ArrowRight aria-hidden="true" /></ManagerAction>
+        </div>
+      </section>}
+      {isManager && building && <div id="manager-import"><CsvImport /></div>}
+      {isManager && building && !meter && <p id="meter-history" className={panel}>This building has no meter readings yet.</p>}
       {building && <>
         <div className={isAdmin ? "admin-alert-slide" : "contents"}><UsageAlerts token={token} role={role} building={building} meters={meters} meter={meter} base={base} selection={selection} /></div>
         <SavingsTargets token={token} role={role} building={building} units={units} meter={meter} base={base} selection={selection} />

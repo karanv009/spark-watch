@@ -18,8 +18,9 @@ export default function AdminCarousel({ children }) {
   useEffect(() => {
     function sync() {
       const hash = window.location.hash.slice(1);
-      const id = hash === 'targets' || hash === 'meter-history' ? 'usage' : hash;
-      setActive(Math.max(0, slides.findIndex(slide => slide.id === id)));
+      const id = hash === 'meters' ? 'campus' : ['targets', 'meter-history'].includes(hash) ? 'usage' : hash;
+      const index = slides.findIndex(slide => slide.id === id);
+      setActive(index === -1 ? 0 : index);
     }
     sync();
     window.addEventListener('hashchange', sync);

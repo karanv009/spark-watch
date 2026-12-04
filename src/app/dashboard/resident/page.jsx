@@ -1,68 +1,167 @@
 import Link from 'next/link';
-import { ArrowUpRight, Droplets, Zap } from 'lucide-react';
+import { Activity, Building2, ChevronRight, Droplets, FileText, Target, Zap } from 'lucide-react';
 import { campusRequest } from '@/services/campus';
 import { DashboardUnavailable } from '../DashboardFrame';
 import { dashboardSession } from '../dashboard-session';
 import ResidentFrame, { residentHome, ResidentUnavailable } from './ResidentFrame';
+import ResidentTrend from './ResidentTrend';
+import styles from './resident.module.css';
 
 export const metadata = { title: 'Resident Dashboard | Spark Watch' };
 
 const amount = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
 const utilities = [
-  ['electricity', 'Electricity', 'kWh', Zap, 'text-amber-200'],
-  ['water', 'Water', 'm³', Droplets, 'text-sky-200'],
+  ['electricity', 'Electricity', 'kWh', Zap],
+  ['water', 'Water', 'm³', Droplets],
 ];
-const panel = 'rounded-2xl border border-emerald-100/20 bg-[#182e24] p-5';
+const periods = { '7': 'Last 7 days', '30': 'Last 30 days', '90': 'Last 90 days' };
+const date = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const usagePath = residentHome + '/usage';
+const targetsPath = residentHome + '/targets';
 
-export default async function ResidentDashboard() {
+function measure(value, unit) {
+  return amount.format(value) + ' ' + (unit === 'm3' ? 'm³' : unit);
+}
+
+function UsageCard({ label, unit, Icon, usage }) {
+  const { current, previous, meters } = usage;
+  const change = previous > 0 && current !== null ? Math.round((current - previous) / previous * 1000) / 10 : null;
+
+  return (
+    <section className={styles.card}>
+      <div className={styles.usageCard}>
+        <span className={styles.iconTile}><Icon aria-hidden="true" size={24} /></span>
+        <div>
+          <h2>{label} usage</h2>
+          <p className={styles.metric}>{current === null ? 'No measured usage' : measure(current, unit)}</p>
+          <p className={styles.muted}>Last 7 days (UTC) · {meters} {meters === 1 ? 'meter' : 'meters'}</p>
+          {change !== null && <p className={styles.comparison} data-lower={change < 0}>
+            {change === 0 ? 'No change' : amount.format(Math.abs(change)) + (change < 0 ? '% lower' : '% higher')} vs. the prior 7 days
+          </p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TargetPreview({ unit, targets }) {
+  const target = targets?.items[0];
+  return (
+    <section className={styles.card}>
+      <h2 className={styles.cardTitle}><Target aria-hidden="true" /> My targets</h2>
+      {!unit ? <p className={styles.muted}>Targets appear here after a unit is assigned.</p>
+        : !targets ? <p className={styles.muted}>Targets are temporarily unavailable.</p>
+        : !target ? <p className={styles.muted}>No targets have been set for {unit.name}.</p>
+        : <div className={styles.target}>
+          <h3>{target.description || (target.utility_type === 'water' ? 'Water budget' : 'Electricity budget')}</h3>
+          <p className={styles.muted}>{unit.name} · {date.format(new Date(target.period_start))} – {date.format(new Date(target.period_end))} (UTC)</p>
+          {target.measured_consumption === null
+            ? <p>Budget of {measure(target.target_consumption, target.unit)} · No measured usage yet</p>
+            : <>
+              <p><strong>{measure(target.measured_consumption, target.unit)}</strong> of {measure(target.target_consumption, target.unit)} used</p>
+              {target.target_consumption > 0 && <progress aria-label="Share of budget used" value={Math.min(target.measured_consumption, target.target_consumption)} max={target.target_consumption} />}
+            </>}
+        </div>}
+      {unit && <Link className={styles.action} href={targetsPath + '?' + new URLSearchParams({ unit: unit.id })}>View targets <ChevronRight size={16} aria-hidden="true" /></Link>}
+    </section>
+  );
+}
+
+export default async function ResidentDashboard({ searchParams = {} }) {
   const session = await dashboardSession('resident');
   if (!session) return <DashboardUnavailable />;
+
   const { token, user } = session;
   const summary = await campusRequest(token, '/dashboard/resident').catch(() => null);
-  const units = new Map((summary?.units ?? []).map(unit => [unit.id, unit]));
+  const units = summary?.units ?? [];
+  const unitMap = new Map(units.map(unit => [unit.id, unit]));
+  const buildings = new Map(units.map(unit => [unit.building_id, unit.building_name]));
+  const buildingId = buildings.has(searchParams.building) ? searchParams.building : units[0]?.building_id;
+  const unit = units.find(item => item.building_id === buildingId);
+  const utility = searchParams.utility === 'water' ? 'water' : 'electricity';
+  const days = typeof searchParams.days === 'string' && Object.hasOwn(periods, searchParams.days) ? searchParams.days : '30';
+  const end = new Date();
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - Number(days) + 1);
+  start.setUTCHours(0, 0, 0, 0);
+  const [trend, targets] = buildingId ? await Promise.all([
+    campusRequest(token, '/analytics/consumption?' + new URLSearchParams({
+      building_id: buildingId, utility_type: utility, from: start.toISOString(), to: end.toISOString(),
+    })).catch(() => null),
+    campusRequest(token, '/targets?' + new URLSearchParams({
+      building_id: buildingId, unit_id: unit.id, limit: 1,
+    })).catch(() => null),
+  ]) : [null, null];
+
   return (
-    <ResidentFrame user={user} title="My energy and water usage" active="">
-      {!summary ? <ResidentUnavailable /> : <>
-        <div className="grid gap-4 sm:grid-cols-2" aria-label="Usage overview">
-          {utilities.map(([key, label, unit, Icon, color]) => {
-            const usage = summary.usage[key];
-            return <section className={panel} key={key}>
-              <h2 className={'flex items-center gap-2 text-lg font-semibold ' + color}><Icon size={20} aria-hidden="true" />{label}</h2>
-              <p className="mt-3 text-xs font-medium text-white/75">Today and the previous 6 days (UTC)</p>
-              <p className="mt-1 text-2xl font-semibold">{usage.current === null ? 'No measured usage' : amount.format(usage.current) + ' ' + unit}</p>
-              <p className="mt-2 text-sm text-white/75">Prior 7 days: {usage.previous === null ? 'No measured usage' : amount.format(usage.previous) + ' ' + unit}</p>
-              <p className="mt-1 text-sm text-white/70">{usage.meters} {usage.meters === 1 ? 'assigned meter' : 'assigned meters'}</p>
-            </section>;
-          })}
+    <ResidentFrame user={user} title="My energy and water usage" active="" overviewUnits={units}>
+      {!summary ? <ResidentUnavailable /> : <div className={styles.overview}>
+        <div className={styles.metrics} aria-label="Usage overview">
+          {utilities.map(([key, label, measurement, Icon]) => (
+            <UsageCard key={key} label={label} unit={measurement} Icon={Icon} usage={summary.usage[key]} />
+          ))}
         </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <section className={panel} aria-labelledby="my-units">
-            <h2 id="my-units" className="text-lg font-semibold">My units</h2>
-            {!units.size ? <p className="mt-2 text-sm text-white/75">No units are assigned to your account. Ask your campus administrator to assign your room or unit.</p> :
-              <ul className="mt-2 divide-y divide-emerald-100/15">
-                {summary.units.map(unit => <li key={unit.id}>
-                  <Link href={residentHome + '/usage?' + new URLSearchParams({ unit: unit.id })} className="flex items-center justify-between gap-3 py-3 hover:text-emerald-200">
-                    <span><span className="block text-sm font-semibold">{unit.name}</span><span className="text-sm text-white/70">{unit.building_name}</span></span>
-                    <ArrowUpRight size={17} aria-hidden="true" />
+
+        <div className={styles.primary}>
+          <section className={styles.trend} aria-labelledby="resident-trend">
+            <h2 id="resident-trend" className={styles.cardTitle}><Activity aria-hidden="true" /> Consumption trend</h2>
+            {buildingId && <>
+              <p className={styles.trendScope}>Your assigned meters in {buildings.get(buildingId)} · Daily usage (UTC)</p>
+              <form className={styles.filters} method="get" action={residentHome + '#resident-trend'}>
+                {buildings.size > 1 && <label>Building
+                  <select name="building" defaultValue={buildingId}>
+                    {[...buildings].map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>}
+                <label>Utility<select name="utility" defaultValue={utility}>
+                  {utilities.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select></label>
+                <label>Period<select name="days" defaultValue={days}>
+                  {Object.entries(periods).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select></label>
+                <button>Apply</button>
+              </form>
+            </>}
+            {!buildingId ? <p className={styles.trendEmpty}>Usage trends appear here once you have an assigned unit and meter readings.</p>
+              : !trend ? <p className={styles.trendEmpty} role="alert">Consumption trends are temporarily unavailable.</p>
+              : trend.data.length === 0 ? <p className={styles.trendEmpty}>No measured usage for this period.</p>
+              : <ResidentTrend points={trend.data} unit={trend.unit === 'm3' ? 'm³' : trend.unit} days={days} endDay={new Date(end).setUTCHours(0, 0, 0, 0)} />}
+          </section>
+
+          <section className={styles.card}>
+            <h2 className={styles.cardTitle}><FileText aria-hidden="true" /> Recent readings</h2>
+            {summary.recent_readings.length === 0 ? <p className={styles.muted}>No readings have been recorded for your meters yet.</p> :
+              <ul className={styles.rows}>
+                {summary.recent_readings.map(reading => (
+                  <li key={reading.id}>
+                    <Link href={usagePath + '?' + new URLSearchParams({ unit: reading.unit_id, meter: reading.meter_id })}>
+                      <span><strong>{reading.meter_name}</strong>
+                        <small>{[unitMap.get(reading.unit_id)?.name, date.format(new Date(reading.recorded_at)) + ' (UTC)'].filter(Boolean).join(' · ')}</small>
+                      </span>
+                      <span className={styles.readingValue}>{measure(reading.reading_value, reading.unit)} <ChevronRight aria-hidden="true" size={16} /></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>}
+          </section>
+        </div>
+
+        <div className={styles.metrics}>
+          <section className={styles.card}>
+            <h2 className={styles.cardTitle}><Building2 aria-hidden="true" /> My units</h2>
+            {!units.length ? <p className={styles.muted}>Ask your campus administrator to assign your room or unit.</p> :
+              <ul className={styles.rows}>
+                {units.map(item => <li key={item.id}>
+                  <Link href={usagePath + '?' + new URLSearchParams({ unit: item.id })}>
+                    <span><strong>{item.name}</strong><small>{item.building_name}</small></span>
+                    <ChevronRight aria-hidden="true" size={16} />
                   </Link>
                 </li>)}
               </ul>}
           </section>
-          <section className={panel} aria-labelledby="recent-readings">
-            <h2 id="recent-readings" className="text-lg font-semibold">Recent readings</h2>
-            {!summary.recent_readings.length ? <p className="mt-2 text-sm text-white/75">No readings have been recorded for your meters yet.</p> :
-              <ul className="mt-2 divide-y divide-emerald-100/15">
-                {summary.recent_readings.map(reading => <li key={reading.id} className="py-3">
-                  <Link className="text-sm font-semibold text-emerald-100 hover:underline"
-                    href={residentHome + '/usage?' + new URLSearchParams({ unit: reading.unit_id, meter: reading.meter_id })}>
-                    {reading.meter_name} · {units.get(reading.unit_id)?.name}
-                  </Link>
-                  <p className="mt-1 text-xs text-white/75">{reading.recorded_at.slice(0, 16).replace('T', ' ')} UTC · {amount.format(reading.reading_value)} {reading.unit} meter reading</p>
-                </li>)}
-              </ul>}
-          </section>
+          <TargetPreview unit={unit} targets={targets} />
         </div>
-      </>}
+      </div>}
     </ResidentFrame>
   );
 }

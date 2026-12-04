@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/services/auth';
+import SignOutButton from '../dashboard/SignOutButton';
 import ContactArtwork, { ContactForm } from './ContactArtwork';
 import { ArrowLeft, ArrowRight, Bell, Building2, BarChart3, ClipboardList, Github, House, Leaf, Send, ShieldCheck, Zap } from 'lucide-react';
 
@@ -64,7 +65,9 @@ export default function ContactPage() {
               </li>
             ))}
           </ul>
-          <Link href="/login" className={button + ' bg-emerald-100/15 text-emerald-100 hover:bg-emerald-100/25'}>Sign in</Link>
+          {signedIn ? <SignOutButton /> : (
+            <Link href="/login" className={button + ' bg-emerald-100/15 text-emerald-100 hover:bg-emerald-100/25'}>Sign in</Link>
+          )}
         </nav>
       </header>
 

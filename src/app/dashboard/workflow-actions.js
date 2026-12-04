@@ -26,7 +26,7 @@ async function create(path, data, query, destination = '/dashboard', hash = '') 
 export async function createBuilding(_state, form) {
   return create('/buildings', {
     name: text(form, 'name'), code: text(form, 'code'), address: text(form, 'address'),
-  }, new URLSearchParams());
+  }, new URLSearchParams(), '/dashboard/admin', '#campus');
 }
 
 export async function createUnit(building, _state, form) {
@@ -34,7 +34,7 @@ export async function createUnit(building, _state, form) {
     name: text(form, 'name'),
     unit_type: text(form, 'unit_type'),
     parent_unit_id: text(form, 'parent_unit_id') || null,
-  }, new URLSearchParams({ building }));
+  }, new URLSearchParams({ building }), '/dashboard/admin', '#campus');
 }
 
 export async function createMeter(building, _state, form) {
@@ -44,7 +44,7 @@ export async function createMeter(building, _state, form) {
     name: text(form, 'name'),
     code: text(form, 'code'),
     utility_type: text(form, 'utility_type'),
-  }, new URLSearchParams({ building }));
+  }, new URLSearchParams({ building }), '/dashboard/admin', '#meters');
 }
 
 export async function createReading(building, meter, base, _state, form) {

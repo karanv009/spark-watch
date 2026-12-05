@@ -1,0 +1,27 @@
+.campus-gallery { min-height:100svh; padding:clamp(18px,4vw,64px); background:#0b1013; color:#edf7f3; }
+.campus-gallery header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #384440; padding-bottom:1rem; margin-bottom:1rem; }
+.campus-gallery h1 { font-size:clamp(2rem,5vw,5rem); font-weight:600; letter-spacing:-.05em; }
+.campus-gallery label { margin-left:.55rem; cursor:pointer; }
+.gallery-window { overflow:hidden; height:72svh; margin-top:1rem; border-radius:20px; background:#11191e; }
+.gallery-wall { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1vw; align-items:start; transform:rotate(-5deg) scale(1.12); }
+.gallery-track { animation:campus-drift 36s linear infinite; }
+.gallery-track:nth-child(even) { animation-direction:reverse; animation-delay:-8s; }
+.gallery-group { display:grid; gap:1vw; padding-bottom:1vw; }
+.gallery-group a { position:relative; display:block; overflow:hidden; border-radius:12px; background:#16232b; }
+.gallery-group img { width:100%; height:clamp(200px,28svh,360px); object-fit:cover; transition:transform .35s ease; }
+.gallery-group a:hover img { transform:scale(1.035); }
+.gallery-group span { position:absolute; inset:auto 0 0; padding:2rem .8rem .6rem; background:linear-gradient(transparent,#000c); font-weight:600; }
+.gallery-window:hover .gallery-track { animation-play-state:paused; }
+@keyframes campus-drift { to { transform:translateY(-50%); } }
+.campus-gallery:has(input:checked) .gallery-window,.gallery-window:focus-within { height:auto; }
+.campus-gallery:has(input:checked) .gallery-wall,.gallery-window:focus-within .gallery-wall { transform:none; }
+.campus-gallery:has(input:checked) .gallery-track,.gallery-window:focus-within .gallery-track { animation:none; }
+.campus-gallery:has(input:checked) [aria-hidden=true],.gallery-window:focus-within [aria-hidden=true] { display:none; }
+@media(max-width:700px),(prefers-reduced-motion:reduce) {
+  .gallery-window { height:auto; }
+  .gallery-wall { transform:none; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .gallery-track { animation:none; }
+  .gallery-group { gap:10px; padding:0; }
+  .gallery-group img { height:auto; }
+  .gallery-group[aria-hidden=true],.campus-gallery input,.campus-gallery label { display:none; }
+}

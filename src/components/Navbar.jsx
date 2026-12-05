@@ -164,9 +164,9 @@ export default function Navbar() {
 
         {/* ── Right: Actions ── */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button className="hidden h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white/95 transition-all duration-300 hover:bg-white/20 sm:flex">
+          <a href="/gallery" aria-label="Open gallery" title="Gallery" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white/95 transition-all duration-300 hover:bg-white/20">
             <Search className="w-4 h-4" />
-          </button>
+          </a>
           <a
             href="#live-monitoring"
             className="hidden lg:inline-flex items-center gap-2 rounded-full border border-emerald-100/40 bg-emerald-950/90 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_5px_20px_rgba(16,90,59,0.3)] transition-all duration-300 hover:border-emerald-100/50 hover:bg-emerald-900 lg:px-5 lg:text-sm"

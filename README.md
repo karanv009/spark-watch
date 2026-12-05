@@ -1,5 +1,7 @@
 # Spark Watch
 
+**Live website:** [Visit Spark Watch](https://spark-watch-one.vercel.app/)
+
 **Campus electricity and water monitoring for MNNIT Allahabad.** Spark Watch turns cumulative meter readings into consumption trends, usage alerts, and progress toward savings targets. The public campus walkthrough uses sample figures. Signed-in dashboards use the campus data that each account is allowed to see.
 
 [Quick start](#quick-start) · [Demo walkthrough](#demo-walkthrough) · [How the backend works](#how-the-backend-works) · [API contract](docs/api-contract.md)
